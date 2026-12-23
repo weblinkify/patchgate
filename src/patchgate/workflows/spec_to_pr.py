@@ -23,10 +23,12 @@ from patchgate.domain.states import TERMINAL, RunState
 from patchgate.domain.verdicts import ReasonCode
 from patchgate.dotnet.tests_source import TestMethod, parse_test_methods
 from patchgate.gates.checks import (
+    GateResult,
     evaluate_build,
     evaluate_coverage,
     evaluate_criteria,
     evaluate_diff_scope,
+    evaluate_test_integrity,
     evaluate_tests,
 )
 from patchgate.gates.evidence import collect_evidence
@@ -231,6 +233,11 @@ class SpecToPr:
                 f"files not in the approved plan were written: {', '.join(stray)}",
             )
             return
+        integrity = self._test_integrity(record)
+        self._audit(run.run_id).append("gate_result", integrity.model_dump(mode="json"))
+        if not integrity.passed:
+            self._end(record, integrity.reason or ReasonCode.TEST_EDITED, integrity.detail)
+            return
         new_tests = self._new_tests(record)
         evidence = collect_evidence(self.sandbox, workspace, self.store.artifacts(run.run_id), coverage=False)
         verdict = evaluate_fail_first(evidence, new_tests, run.baseline_tests)
@@ -291,6 +298,8 @@ class SpecToPr:
         )
         results = [scope]
         if scope.passed:
+            results.append(self._test_integrity(record))
+        if all(r.passed for r in results):
             new_tests = self._new_tests(record)
             evidence = collect_evidence(self.sandbox, workspace, self.store.artifacts(run_id), coverage=True)
             results += [
@@ -317,6 +326,18 @@ class SpecToPr:
             self._end(record, failed.reason or ReasonCode.GATE_TESTS, f"gate {failed.name}: {failed.detail}")
             return
         run.advance(RunState.GATED, note="all gates green")
+
+    def _test_integrity(self, record: RunRecord) -> GateResult:
+        workspace = self.store.workspace(record.run.run_id)
+        base = record.meta.base_ref
+        touched = [
+            path
+            for status, path in gitrepo.name_status(workspace, base)
+            if status != "A" and any_match(TEST_GLOBS, path)
+        ]
+        before = {p: gitrepo.git(workspace, "show", f"{base}:{p}") for p in touched}
+        after = {p: (workspace / p).read_text() if (workspace / p).is_file() else None for p in touched}
+        return evaluate_test_integrity(before, after, gitrepo.diff(workspace, base))
 
     def _finalize(self, record: RunRecord) -> None:
         run, meta = record.run, record.meta

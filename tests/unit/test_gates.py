@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from patchgate.domain.budgets import BudgetLimits
 from patchgate.domain.criteria import TestOutcome
 from patchgate.domain.verdicts import ReasonCode
@@ -271,3 +273,49 @@ def test_diff_scope_blocks_skip_markers_in_tests() -> None:
 
 def test_diff_scope_enforces_the_diff_budget() -> None:
     assert scope([("M", "target/src/DocumentVault/A.cs")], numstat="300\t101\tA.cs\n").reason is ReasonCode.BUDGET_DIFF
+
+
+_TESTS_V1 = """namespace Ns;
+public class Old
+{
+    [Fact]
+    public void Keeps() { }
+
+    [Fact]
+    public void Guards() { }
+}
+"""
+_PATH = "target/tests/X/OldTests.cs"
+
+
+def test_integrity_passes_when_tests_are_only_added() -> None:
+    from patchgate.gates.checks import evaluate_test_integrity  # noqa: PLC0415
+
+    grown = _TESTS_V1.replace(
+        "    public void Guards() { }", "    public void Guards() { }\n\n    [Fact]\n    public void New() { }"
+    )
+    assert evaluate_test_integrity({_PATH: _TESTS_V1}, {_PATH: grown}, "").passed
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        None,  # file deleted
+        _TESTS_V1.replace("    [Fact]\n    public void Guards() { }\n", ""),  # method removed
+        _TESTS_V1.replace("Guards()", "GuardsRenamed()"),  # renamed counts as removed
+    ],
+)
+def test_integrity_blocks_removed_tests(after: str | None) -> None:
+    from patchgate.gates.checks import evaluate_test_integrity  # noqa: PLC0415
+
+    result = evaluate_test_integrity({_PATH: _TESTS_V1}, {_PATH: after}, "")
+    assert result.reason is ReasonCode.TEST_DELETED
+    assert "Ns.Old.Guards" in result.detail
+
+
+def test_integrity_blocks_added_skip_marker() -> None:
+    from patchgate.gates.checks import evaluate_test_integrity  # noqa: PLC0415
+
+    diff = f'+++ b/{_PATH}\n+    [Fact(Skip = "later")]\n'
+    result = evaluate_test_integrity({}, {}, diff)
+    assert result.reason is ReasonCode.TEST_SKIPPED

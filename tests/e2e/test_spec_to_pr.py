@@ -39,7 +39,9 @@ def test_successful_run_ends_in_a_pr(e2e: Env) -> None:
     run, meta = record["run"], record["meta"]
     assert run["state"] == "READY_FOR_REVIEW"  # type: ignore[index]
     gates = {g["name"]: g["passed"] for g in meta["gate_results"]}  # type: ignore[index]
-    assert gates == {"diff_scope": True, "build": True, "tests": True, "criteria": True, "coverage": True}
+    assert gates == {
+        "diff_scope": True, "test_integrity": True, "build": True, "tests": True, "criteria": True, "coverage": True,
+    }  # fmt: skip
 
     # Branch pushed, main untouched, two commits: failing tests first, then the feature.
     assert sorted(e2e.remote_branches()) == ["main", "patchgate/e2e-success"]

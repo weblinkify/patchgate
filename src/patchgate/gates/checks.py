@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from patchgate.domain.budgets import BudgetLimits
 from patchgate.domain.criteria import TestOutcome, TracedTest, trace_criteria
 from patchgate.domain.verdicts import ReasonCode
-from patchgate.dotnet.tests_source import TestMethod
+from patchgate.dotnet.tests_source import TestMethod, parse_test_methods
 from patchgate.gates.evidence import TestRunEvidence
 from patchgate.policy.diff_rules import compare_test_lists, count_changed_lines, find_skip_markers
 from patchgate.policy.globs import any_match
@@ -113,6 +113,25 @@ def _added_lines_by_file(diff_text: str) -> dict[str, list[str]]:
         elif line.startswith("+") and current is not None:
             current.append(line[1:])
     return files
+
+
+def evaluate_test_integrity(before: dict[str, str], after: dict[str, str | None], diff_text: str) -> GateResult:
+    """Static, so it holds even when the build fails (as it does while the feature is missing):
+    no test method in an existing test file may disappear, and no skip marker may be added.
+    A renamed test counts as removed; the plan must not need that."""
+    name = "test_integrity"
+    for path, old in sorted(before.items()):
+        new = after.get(path)
+        kept = set() if new is None else {m.full_name for m in parse_test_methods(new)}
+        gone = sorted({m.full_name for m in parse_test_methods(old)} - kept)
+        if gone:
+            return _fail(name, ReasonCode.TEST_DELETED, f"existing test removed: {gone[0]} ({path})")
+    for path, lines in _added_lines_by_file(diff_text).items():
+        if any_match(TEST_GLOBS, path) and (markers := find_skip_markers(lines)):
+            return _fail(name, ReasonCode.TEST_SKIPPED, f"skip marker added in {path}: {markers[0].strip()}")
+    if not before:
+        return GateResult(name=name, passed=True, detail="no existing test file was changed")
+    return GateResult(name=name, passed=True, detail=f"{len(before)} changed test files keep all their tests")
 
 
 def evaluate_diff_scope(

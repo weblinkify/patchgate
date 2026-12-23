@@ -246,3 +246,45 @@ def test_gh_failure_is_reported(tmp_path: Path) -> None:
     body.write_text("x")
     with pytest.raises(github.GitHubError, match="gh pr create failed"):
         github.open_pr(tmp_path, "patchgate/run-1", "t", body, gh="false")
+
+
+API_TESTS = "target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs"
+STRANGER = "    [Fact]\n    public async Task Stranger_gets_404_not_403()"
+# What the build prints when the new tests call a feature that does not exist yet.
+MISSING_FEATURE = Evidence(
+    1,
+    stdout="/work/target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs(12,9): error CS1729: "
+    "'Grant' does not contain a constructor that takes 5 arguments\n",
+)
+
+
+def _with_existing_test_change(tmp: Path, edit: dict[str, str]) -> Path:
+    """The plan opens DocumentApiTests.cs; the tests step then edits it as well as writing new tests."""
+    path = _fixture(tmp)
+    data = json.loads((path / "turns.json").read_text())
+    submit = data["phases"]["plan"][-1]["tool_calls"][0]["args"]["plan"]
+    submit["existing_tests_to_change"] = [{"path": API_TESTS, "reason": "tidy up"}]
+    data["phases"]["tests"][0]["tool_calls"].append({"name": "write_file", "args": {"path": API_TESTS, **edit}})
+    (path / "turns.json").write_text(json.dumps(data))
+    return path
+
+
+def test_deleted_existing_test_is_blocked_even_when_new_tests_do_not_compile(tmp_path: Path, repo: Path) -> None:
+    source = (repo / API_TESTS).read_text()
+    start = source.index(STRANGER)
+    end = source.index("    [Fact]", start + len(STRANGER))
+    flow, _ = _workflow(tmp_path, [Evidence(0, BASELINE), MISSING_FEATURE])
+    _approved(flow, repo, _with_existing_test_change(tmp_path, {"old_text": source[start:end], "content": ""}))
+    record = flow.resume("wf-run")
+    assert record.run.state is RunState.BLOCKED
+    assert record.run.end_reason is ReasonCode.TEST_DELETED
+    assert "Stranger_gets_404_not_403" in record.run.end_detail
+
+
+def test_skip_added_to_existing_test_is_blocked_even_when_new_tests_do_not_compile(tmp_path: Path, repo: Path) -> None:
+    skipped = STRANGER.replace("[Fact]", '[Fact(Skip = "flaky")]')
+    flow, _ = _workflow(tmp_path, [Evidence(0, BASELINE), MISSING_FEATURE])
+    _approved(flow, repo, _with_existing_test_change(tmp_path, {"old_text": STRANGER, "content": skipped}))
+    record = flow.resume("wf-run")
+    assert record.run.state is RunState.BLOCKED
+    assert record.run.end_reason is ReasonCode.TEST_SKIPPED
