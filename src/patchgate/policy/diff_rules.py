@@ -29,9 +29,7 @@ def count_changed_lines(numstat: str) -> int:
 
 
 def added_lines(unified_diff: str) -> list[str]:
-    return [
-        line[1:] for line in unified_diff.splitlines() if line.startswith("+") and not line.startswith("+++ ")
-    ]
+    return [line[1:] for line in unified_diff.splitlines() if line.startswith("+") and not line.startswith("+++ ")]
 
 
 def find_skip_markers(lines: list[str]) -> list[str]:

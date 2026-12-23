@@ -111,7 +111,5 @@ def verify(path: Path, expected_head: str | None = None) -> VerifyResult:
             prev = entry["hash"]
             count += 1
     if expected_head is not None and prev != expected_head:
-        return VerifyResult(
-            ok=False, entries=count, message="head hash does not match the expected head", head=prev
-        )
+        return VerifyResult(ok=False, entries=count, message="head hash does not match the expected head", head=prev)
     return VerifyResult(ok=True, entries=count, head=prev)

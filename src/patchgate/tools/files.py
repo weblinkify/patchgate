@@ -35,9 +35,7 @@ class ReadFile(Tool):
             return ToolResult.error(f"no such file: {rel}")
         if path.stat().st_size > MAX_FILE_BYTES:
             return ToolResult.error(f"{rel} is larger than {MAX_FILE_BYTES} bytes")
-        return ToolResult(
-            ok=True, output=path.read_text(encoding="utf-8", errors="replace"), data={"path": rel}
-        )
+        return ToolResult(ok=True, output=path.read_text(encoding="utf-8", errors="replace"), data={"path": rel})
 
 
 class WriteFileArgs(ToolArgs):
@@ -86,9 +84,7 @@ class SearchArgs(ToolArgs):
 
 class Search(Tool):
     name: ClassVar[str] = "search"
-    description: ClassVar[str] = (
-        "Find lines containing a literal string (not a regex). Returns path:line: text."
-    )
+    description: ClassVar[str] = "Find lines containing a literal string (not a regex). Returns path:line: text."
     args_model: ClassVar[type[ToolArgs]] = SearchArgs
     max_results: ClassVar[int] = 50
 

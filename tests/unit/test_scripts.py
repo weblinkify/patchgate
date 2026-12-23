@@ -52,8 +52,7 @@ def test_broken_relative_link_is_reported(tmp_path: Path) -> None:
     (tmp_path / "ok.md").write_text("x")
     doc = tmp_path / "doc.md"
     doc.write_text(
-        "[fine](ok.md) [anchor](#top) [web](https://example.com) [gone](missing.md)\n"
-        "```\n[code](nope.md)\n```"
+        "[fine](ok.md) [anchor](#top) [web](https://example.com) [gone](missing.md)\n```\n[code](nope.md)\n```"
     )
     assert check_docs.check_links(tmp_path, [doc]) == ["doc.md: broken link missing.md"]
 
@@ -82,9 +81,7 @@ def test_sdk_versions_match_in_repo() -> None:
 
 def test_sdk_version_drift_is_reported(tmp_path: Path) -> None:
     repo = _sdk_repo(tmp_path, "10.0.500", "FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:" + "a" * 64)
-    assert check_docs.check_sdk_version(repo) == [
-        "sandbox SDK 10.0.405 differs from target/global.json 10.0.500"
-    ]
+    assert check_docs.check_sdk_version(repo) == ["sandbox SDK 10.0.405 differs from target/global.json 10.0.500"]
 
 
 def test_unpinned_sdk_image_is_reported(tmp_path: Path) -> None:

@@ -14,11 +14,7 @@ import sys
 def verdict(needs: dict[str, dict[str, object]]) -> tuple[bool, list[str]]:
     if not needs:
         return False, ["no jobs to check"]
-    bad = [
-        f"{name}: {info.get('result')}"
-        for name, info in sorted(needs.items())
-        if info.get("result") != "success"
-    ]
+    bad = [f"{name}: {info.get('result')}" for name, info in sorted(needs.items()) if info.get("result") != "success"]
     return not bad, bad
 
 

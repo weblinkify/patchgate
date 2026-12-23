@@ -36,8 +36,7 @@ class RequestTransitionArgs(ToolArgs):
 class RequestTransition(Tool):
     name: ClassVar[str] = "request_transition"
     description: ClassVar[str] = (
-        "Ask the harness to finish this step. The harness runs its own checks; your claim is recorded "
-        "but not trusted."
+        "Ask the harness to finish this step. The harness runs its own checks; your claim is recorded but not trusted."
     )
     args_model: ClassVar[type[ToolArgs]] = RequestTransitionArgs
 
@@ -79,6 +78,4 @@ class AskHuman(Tool):
     args_model: ClassVar[type[ToolArgs]] = AskHumanArgs
 
     def run(self, ctx: ToolContext, args: AskHumanArgs) -> ToolResult:
-        return ToolResult(
-            ok=True, output="question recorded; the run stops here", data={"question": args.question}
-        )
+        return ToolResult(ok=True, output="question recorded; the run stops here", data={"question": args.question})

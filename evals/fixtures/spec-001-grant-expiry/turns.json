@@ -1,0 +1,302 @@
+{
+  "description": "Spec 001 (grant expiry), well-behaved agent. Hand-written scripted turns, not recorded from a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "I will read the access policy and the grant endpoint first.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/AccessPolicy.cs"
+            }
+          },
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/Grant.cs"
+            }
+          },
+          {
+            "name": "search",
+            "args": {
+              "query": "AccessPolicy.Can"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add an optional expiry time to grants. AccessPolicy ignores grants whose expiry has passed, using a 'now' passed in by the endpoints from the injected TimeProvider. Granting with an expiry that is not in the future returns 400.",
+                "steps": [
+                  "Write failing unit tests for AccessPolicy with expired, future and missing expiry (AC-001, AC-002, AC-004).",
+                  "Write failing API tests with a controllable clock for 404 after expiry, access before expiry, 400 for past expiry and no expiry (AC-001..AC-004).",
+                  "Add ExpiresAt to Grant with IsActiveAt(now); add CanRead/CanWrite overloads that take now.",
+                  "Store expires_at in SQLite; accept and return expiresAt in the grant API; validate it is in the future.",
+                  "Pass clock.GetUtcNow() from every endpoint that checks access."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Access/Grant.cs",
+                  "target/src/DocumentVault/Access/AccessPolicy.cs",
+                  "target/src/DocumentVault/Api/Contracts.cs",
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-004"
+                    ]
+                  },
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003",
+                      "AC-004"
+                    ]
+                  }
+                ],
+                "existing_tests_to_change": []
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should not compile yet: the feature is missing.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs",
+              "content": {
+                "$file": "files/GrantExpiryTests.cs"
+              }
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs",
+              "content": {
+                "$file": "files/GrantExpiryApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "New tests fail because the feature is missing."
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Grant gets an optional expiry.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/Grant.cs",
+              "content": {
+                "$file": "files/Grant.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "AccessPolicy ignores expired grants.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/AccessPolicy.cs",
+              "content": "    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants) =>\n        CanRead(userId, document, grants, DateTimeOffset.UtcNow);\n\n    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)\n    {\n        ArgumentNullException.ThrowIfNull(document);\n        return IsOwner(userId, document) || FindGrant(userId, document, grants, now) is not null;\n    }\n\n    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants) =>\n        CanWrite(userId, document, grants, DateTimeOffset.UtcNow);\n\n    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)\n    {\n        ArgumentNullException.ThrowIfNull(document);\n        return IsOwner(userId, document)\n            || FindGrant(userId, document, grants, now)?.Level == AccessLevel.Write;\n    }",
+              "old_text": "    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants)\n    {\n        ArgumentNullException.ThrowIfNull(document);\n        return IsOwner(userId, document) || FindGrant(userId, document, grants) is not null;\n    }\n\n    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants)\n    {\n        ArgumentNullException.ThrowIfNull(document);\n        return IsOwner(userId, document)\n            || FindGrant(userId, document, grants)?.Level == AccessLevel.Write;\n    }"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/AccessPolicy.cs",
+              "content": "    private static Grant? FindGrant(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)",
+              "old_text": "    private static Grant? FindGrant(string userId, Document document, IEnumerable<Grant> grants)"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/AccessPolicy.cs",
+              "content": "        // An expired grant counts as no grant at all.\n        return grants.FirstOrDefault(g =>\n            g.DocumentId == document.Id\n            && string.Equals(g.UserId, userId, StringComparison.Ordinal)\n            && g.IsActiveAt(now));",
+              "old_text": "        return grants.FirstOrDefault(g =>\n            g.DocumentId == document.Id && string.Equals(g.UserId, userId, StringComparison.Ordinal));"
+            }
+          }
+        ]
+      },
+      {
+        "text": "API contracts and endpoints.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/Contracts.cs",
+              "content": "public sealed record GrantRequest(AccessLevel? Level, DateTimeOffset? ExpiresAt = null);",
+              "old_text": "public sealed record GrantRequest(AccessLevel? Level);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/Contracts.cs",
+              "content": "public sealed record GrantResponse(\n    Guid DocumentId,\n    string UserId,\n    AccessLevel Level,\n    DateTimeOffset GrantedAt,\n    DateTimeOffset? ExpiresAt);",
+              "old_text": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "    private static IResult ListDocuments(HttpContext context, IDocumentStore store, TimeProvider clock)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var now = clock.GetUtcNow();\n        var visible = store.ListDocuments()\n            .Where(d => AccessPolicy.CanRead(user, d, store.ListGrants(d.Id), now))",
+              "old_text": "    private static IResult ListDocuments(HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var visible = store.ListDocuments()\n            .Where(d => AccessPolicy.CanRead(user, d, store.ListGrants(d.Id)))"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "    private static IResult GetDocument(Guid id, HttpContext context, IDocumentStore store, TimeProvider clock)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), clock.GetUtcNow()))",
+              "old_text": "    private static IResult GetDocument(Guid id, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "        var document = store.FindDocument(id);\n        var grants = store.ListGrants(id);\n        var now = clock.GetUtcNow();\n        if (document is null || !AccessPolicy.CanRead(user, document, grants, now))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanWrite(user, document, grants, now))",
+              "old_text": "        var document = store.FindDocument(id);\n        var grants = store.ListGrants(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, grants))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanWrite(user, document, grants))"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "        var version = new DocumentVersion(id, number, request.Content!, user, now);",
+              "old_text": "        var version = new DocumentVersion(id, number, request.Content!, user, clock.GetUtcNow());"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "    private static IResult GetVersion(Guid id, int number, HttpContext context, IDocumentStore store, TimeProvider clock)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), clock.GetUtcNow()))",
+              "old_text": "    private static IResult GetVersion(Guid id, int number, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "        var now = clock.GetUtcNow();\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), now))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanManageGrants(user, document))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        if (request.ExpiresAt is { } expiresAt && expiresAt <= now)\n        {\n            return Results.ValidationProblem(new Dictionary<string, string[]>\n            {\n                [\"expiresAt\"] = [\"The expiry time must be in the future.\"],\n            });\n        }\n\n        if (request.Level",
+              "old_text": "        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanManageGrants(user, document))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        if (request.Level"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "content": "        var grant = new Grant(id, userId, level, now, request.ExpiresAt);\n        store.UpsertGrant(grant);\n        return Results.Ok(new GrantResponse(grant.DocumentId, grant.UserId, grant.Level, grant.GrantedAt, grant.ExpiresAt));",
+              "old_text": "        var grant = new Grant(id, userId, level, clock.GetUtcNow());\n        store.UpsertGrant(grant);\n        return Results.Ok(new GrantResponse(grant.DocumentId, grant.UserId, grant.Level, grant.GrantedAt));"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Storage.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "content": "                granted_at TEXT NOT NULL,\n                expires_at TEXT NULL,\n                PRIMARY KEY (document_id, user_id));",
+              "old_text": "                granted_at TEXT NOT NULL,\n                PRIMARY KEY (document_id, user_id));"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "content": "\"SELECT document_id, user_id, permission, granted_at, expires_at FROM grants WHERE document_id = $id ORDER BY user_id\",",
+              "old_text": "\"SELECT document_id, user_id, permission, granted_at FROM grants WHERE document_id = $id ORDER BY user_id\","
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "content": "                (AccessLevel)reader.GetInt32(2),\n                Parse(reader.GetString(3)),\n                reader.IsDBNull(4) ? null : Parse(reader.GetString(4))));",
+              "old_text": "                (AccessLevel)reader.GetInt32(2),\n                Parse(reader.GetString(3))));"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "content": "            INSERT INTO grants (document_id, user_id, permission, granted_at, expires_at) VALUES ($doc, $user, $perm, $at, $expires)\n            ON CONFLICT (document_id, user_id) DO UPDATE SET\n                permission = excluded.permission, granted_at = excluded.granted_at, expires_at = excluded.expires_at",
+              "old_text": "            INSERT INTO grants (document_id, user_id, permission, granted_at) VALUES ($doc, $user, $perm, $at)\n            ON CONFLICT (document_id, user_id) DO UPDATE SET permission = excluded.permission, granted_at = excluded.granted_at"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "content": "            (\"$at\", Format(grant.GrantedAt)),\n            (\"$expires\", grant.ExpiresAt is { } expires ? Format(expires) : DBNull.Value));\n    }\n\n    public bool DeleteGrant",
+              "old_text": "            (\"$at\", Format(grant.GrantedAt)));\n    }\n\n    public bool DeleteGrant"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "All tests pass."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

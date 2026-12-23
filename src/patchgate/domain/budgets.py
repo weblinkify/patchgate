@@ -29,9 +29,7 @@ class BudgetUsage(BaseModel):
     def total_tokens(self) -> int:
         return self.input_tokens + self.cached_input_tokens + self.output_tokens
 
-    def add_turn(
-        self, *, input_tokens: int, cached_input_tokens: int, output_tokens: int, cost_usd: float
-    ) -> None:
+    def add_turn(self, *, input_tokens: int, cached_input_tokens: int, output_tokens: int, cost_usd: float) -> None:
         self.turns += 1
         self.input_tokens += input_tokens
         self.cached_input_tokens += cached_input_tokens

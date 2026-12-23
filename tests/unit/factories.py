@@ -26,9 +26,7 @@ def make_plan(summary: str = "Add the feature") -> Plan:
         steps=["Write failing tests", "Implement"],
         files_to_change=["target/src/DocumentVault/Access/AccessPolicy.cs"],
         new_test_files=[
-            PlannedTestFile(
-                path="target/tests/DocumentVault.UnitTests/ExampleTests.cs", criteria=["AC-001", "AC-002"]
-            )
+            PlannedTestFile(path="target/tests/DocumentVault.UnitTests/ExampleTests.cs", criteria=["AC-001", "AC-002"])
         ],
     )
 

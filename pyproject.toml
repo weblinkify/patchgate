@@ -23,19 +23,20 @@ build-backend = "hatchling.build"
 packages = ["src/patchgate"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py312"
 src = ["src", "tests", "evals", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PT", "C4", "PTH", "TID", "ARG"]
-ignore = ["PLR2004", "PLR0913", "PLR0911", "S603", "S607"]
+ignore = ["PLR2004", "PLR0913", "PLR0917", "PLR0911", "S603", "S607"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["patchgate", "scripts", "evals", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/patchgate/tools/**" = ["ARG002"]
+"src/patchgate/models/**" = ["ARG002"]
 "tests/**" = ["E501", "S101", "S105", "S106", "S108", "PLR0915", "ARG001", "ARG002"]
 "evals/**" = ["S101"]
 
@@ -71,19 +72,39 @@ name = "domain is pure: it imports nothing else from patchgate"
 type = "forbidden"
 source_modules = ["patchgate.domain"]
 forbidden_modules = [
-  "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet", "patchgate.cli",
+  "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet",
+  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.cli",
 ]
 
 [[tool.importlinter.contracts]]
 name = "policy decides, it does not act: no sandbox, tools or CLI"
 type = "forbidden"
 source_modules = ["patchgate.policy"]
-forbidden_modules = ["patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.cli"]
+forbidden_modules = [
+  "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.gates", "patchgate.agent",
+  "patchgate.models", "patchgate.workflows", "patchgate.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "gates judge evidence: they never call the agent, models or the workflow"
+type = "forbidden"
+source_modules = ["patchgate.gates"]
+forbidden_modules = ["patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.tools", "patchgate.cli"]
+
+[[tool.importlinter.contracts]]
+name = "the agent loop cannot reach the sandbox or the workflow directly (only through tools)"
+type = "forbidden"
+source_modules = ["patchgate.agent", "patchgate.models"]
+forbidden_modules = ["patchgate.sandbox", "patchgate.workflows", "patchgate.gates", "patchgate.cli"]
+allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "nothing imports the CLI (it is the composition root)"
 type = "forbidden"
-source_modules = ["patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet"]
+source_modules = [
+  "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet",
+  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.config",
+]
 forbidden_modules = ["patchgate.cli"]
 
 [dependency-groups]

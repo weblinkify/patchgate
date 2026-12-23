@@ -31,10 +31,7 @@ class TestMethod(BaseModel):
 def parse_test_methods(source: str) -> list[TestMethod]:
     namespace_match = _NAMESPACE.search(source)
     namespace = namespace_match.group(1) if namespace_match else ""
-    classes = [
-        (m.start("name"), m.group("name"), _AC_TRAIT.findall(m.group("attrs")))
-        for m in _CLASS.finditer(source)
-    ]
+    classes = [(m.start("name"), m.group("name"), _AC_TRAIT.findall(m.group("attrs"))) for m in _CLASS.finditer(source)]
     methods: list[TestMethod] = []
     for match in _METHOD.finditer(source):
         attrs = match.group("attrs")

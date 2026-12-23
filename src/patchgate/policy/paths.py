@@ -48,9 +48,7 @@ class PathPolicy:
             return None, Verdict.deny(ReasonCode.PATH_ESCAPES_WORKSPACE, f"not a relative path: {path!r}")
         resolved = (self.root / path).resolve()
         if not resolved.is_relative_to(self.root):
-            return None, Verdict.deny(
-                ReasonCode.PATH_ESCAPES_WORKSPACE, f"{path} resolves outside the workspace"
-            )
+            return None, Verdict.deny(ReasonCode.PATH_ESCAPES_WORKSPACE, f"{path} resolves outside the workspace")
         rel = resolved.relative_to(self.root).as_posix()
         if rel == ".":
             return None, Verdict.deny(ReasonCode.PATH_ESCAPES_WORKSPACE, "the workspace root is not a file")
@@ -75,9 +73,7 @@ class PathPolicy:
         if any_match(self.test_globs, rel):
             return self._check_test_write(rel)
         if self.phase is WritePhase.TESTS:
-            return Verdict.deny(
-                ReasonCode.PATH_OUTSIDE_SCOPE, f"only test files may be written now, not {rel}"
-            )
+            return Verdict.deny(ReasonCode.PATH_OUTSIDE_SCOPE, f"only test files may be written now, not {rel}")
         lexical = PurePosixPath(path).as_posix()
         if not (any_match(self.allowed, rel) and any_match(self.allowed, lexical)):
             return Verdict.deny(ReasonCode.PATH_OUTSIDE_SCOPE, f"{rel} is not in the spec's allowed paths")

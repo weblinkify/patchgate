@@ -15,9 +15,7 @@ from patchgate.tools.run_tests import RunTests
 
 __all__ = ["PHASE_TOOLS", "ToolContext", "ToolRegistry", "ToolResult", "default_registry"]
 
-_WORK = frozenset(
-    {"read_file", "search", "write_file", "run_tests", "git_diff", "request_transition", "ask_human"}
-)
+_WORK = frozenset({"read_file", "search", "write_file", "run_tests", "git_diff", "request_transition", "ask_human"})
 PHASE_TOOLS: dict[WritePhase, frozenset[str]] = {
     WritePhase.PLAN: frozenset({"read_file", "search", "submit_plan", "ask_human"}),
     WritePhase.TESTS: _WORK,
@@ -48,9 +46,7 @@ class ToolRegistry:
         try:
             args = tool.args_model.model_validate(raw_args)
         except ValidationError as exc:
-            return ToolResult.denied(
-                ReasonCode.TOOL_BAD_ARGUMENTS, exc.errors(include_url=False).__repr__()[:500]
-            )
+            return ToolResult.denied(ReasonCode.TOOL_BAD_ARGUMENTS, exc.errors(include_url=False).__repr__()[:500])
         return tool.run(ctx, args)
 
 

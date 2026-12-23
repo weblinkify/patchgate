@@ -55,9 +55,7 @@ def test_root_filesystem_is_read_only(sandbox: DockerSandbox, ws: Path) -> None:
 
 
 def test_tmp_and_home_are_writable_tmpfs(sandbox: DockerSandbox, ws: Path) -> None:
-    code, out = sh(
-        sandbox, ws, "touch /tmp/x /home/sandbox/x && grep -E ' /(tmp|home/sandbox) ' /proc/mounts"
-    )
+    code, out = sh(sandbox, ws, "touch /tmp/x /home/sandbox/x && grep -E ' /(tmp|home/sandbox) ' /proc/mounts")
     assert code == 0
     assert len(out.splitlines()) == 2
     assert all(line.startswith("tmpfs ") and "size=" in line for line in out.splitlines())
@@ -73,9 +71,7 @@ def test_no_capabilities_and_no_new_privileges(sandbox: DockerSandbox, ws: Path)
 
 
 def test_cpu_memory_and_process_limits(sandbox: DockerSandbox, ws: Path) -> None:
-    code, out = sh(
-        sandbox, ws, "cat /sys/fs/cgroup/pids.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max"
-    )
+    code, out = sh(sandbox, ws, "cat /sys/fs/cgroup/pids.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max")
     assert code == 0
     pids, memory, cpu = out.splitlines()
     assert pids == "512"
@@ -106,17 +102,13 @@ def test_docker_socket_is_not_mounted(sandbox: DockerSandbox, ws: Path) -> None:
 
 
 def test_container_writes_do_not_touch_the_real_workspace(sandbox: DockerSandbox, ws: Path) -> None:
-    code, _ = sh(
-        sandbox, ws, "echo changed > /work/hello.txt && rm -f /work/hello.txt && touch /work/new.txt"
-    )
+    code, _ = sh(sandbox, ws, "echo changed > /work/hello.txt && rm -f /work/hello.txt && touch /work/new.txt")
     assert code == 0
     assert (ws / "hello.txt").read_text() == "hi"
     assert not (ws / "new.txt").exists()
 
 
-def test_model_key_never_enters_the_sandbox(
-    sandbox: DockerSandbox, ws: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_model_key_never_enters_the_sandbox(sandbox: DockerSandbox, ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake = "sk-ant-api03-" + "Q" * 40
     monkeypatch.setenv("ANTHROPIC_API_KEY", fake)
     assert os.environ["ANTHROPIC_API_KEY"] == fake

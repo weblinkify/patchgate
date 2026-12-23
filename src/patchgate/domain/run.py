@@ -78,11 +78,7 @@ class Run(BaseModel):
     def advance(self, to: RunState, note: str = "") -> None:
         if not can_transition(self.state, to):
             raise InvalidTransitionError(f"{self.state} -> {to} is not allowed")
-        if (
-            self.state is RunState.AWAITING_APPROVAL
-            and to is RunState.TESTS_WRITTEN
-            and not self.approval_valid()
-        ):
+        if self.state is RunState.AWAITING_APPROVAL and to is RunState.TESTS_WRITTEN and not self.approval_valid():
             raise InvalidTransitionError("no valid approval for the current plan")
         self.history.append(Transition(frm=self.state, to=to, at=_now(), note=note))
         self.state = to
@@ -114,9 +110,7 @@ class Run(BaseModel):
     def reject(self, comment: str, approver: Approver, *, end_run: bool = False) -> None:
         if self.state is not RunState.AWAITING_APPROVAL:
             raise ApprovalError(f"run is {self.state}, rejection needs AWAITING_APPROVAL")
-        self.rejections.append(
-            Rejection(plan_sha=self.plan_sha, comment=comment, approver=approver, at=_now())
-        )
+        self.rejections.append(Rejection(plan_sha=self.plan_sha, comment=comment, approver=approver, at=_now()))
         self.approval = None
         if end_run:
             self.end_reason = ReasonCode.PLAN_REJECTED

@@ -16,7 +16,9 @@ on is a small .NET 10 service, `DocumentVault` (`target/`). All data is syntheti
 | `make setup` | Install from lockfiles (uv, NuGet) |
 | `make lint` | ruff, mypy --strict, import-linter, dotnet format, build with warnings as errors |
 | `make test-unit` | Python and .NET unit tests |
-| `make test-integration` | Integration tests and combined coverage (>= 85% per language) |
+| `make test-integration` | Integration tests (real Docker, real git) and combined coverage (>= 85% per language) |
+| `make test-e2e` | Full Spec to PR runs through the CLI, sandbox and git, with a fake `gh` |
+| `make demo` | Offline Spec to PR demo, scripted provider, no API key |
 | `make docs-check` | LICENSE is MIT, relative Markdown links resolve |
 | `make check` | All of the above. Run before every PR |
 

@@ -73,8 +73,7 @@ def parse_spec(text: str) -> Spec:
             criteria.append(Criterion(id=match.group(1), text=match.group(2).strip("* ")))
     if not criteria:
         raise SpecError(
-            "spec needs acceptance criteria: an '## Acceptance criteria' section "
-            "with '- **AC-001**: ...' items"
+            "spec needs acceptance criteria: an '## Acceptance criteria' section with '- **AC-001**: ...' items"
         )
     ids = [c.id for c in criteria]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
@@ -89,9 +88,7 @@ def parse_spec(text: str) -> Spec:
             _check_relative(pattern)
             allowed.append(pattern)
     if not allowed:
-        raise SpecError(
-            "spec needs allowed paths: an '## Allowed paths' section with at least one path pattern"
-        )
+        raise SpecError("spec needs allowed paths: an '## Allowed paths' section with at least one path pattern")
 
     questions = [m.group(1) for line in sections.get("open questions", []) if (m := _BULLET.match(line))]
     return Spec(

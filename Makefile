@@ -16,7 +16,7 @@ PY_COV_MIN := 85
 NET_COV_MIN := 85
 
 .DEFAULT_GOAL := help
-.PHONY: sandbox-image help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
+.PHONY: sandbox-image test-e2e demo demo-blocked help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -60,6 +60,15 @@ test-integration: sandbox-image ## Integration tests (real Docker sandbox, real 
 	$(UV) run pytest tests/unit tests/integration --cov --cov-report=term --cov-report=json:$(COV_DIR)/python.json --cov-fail-under=$(PY_COV_MIN)
 	$(DOTNET) test $(SLN) --nologo -v quiet --collect:"XPlat Code Coverage" --results-directory $(COV_DIR)/dotnet
 	$(UV) run python scripts/dotnet_coverage.py --min $(NET_COV_MIN) --out $(COV_DIR)/dotnet.json $(COV_DIR)/dotnet
+
+test-e2e: sandbox-image ## End-to-end Spec to PR runs through the real CLI, Docker sandbox and git (fake gh)
+	$(UV) run pytest tests/e2e -p no:cacheprovider
+
+demo: sandbox-image ## Offline Spec to PR demo with the scripted provider (no API key)
+	./scripts/demo.sh good
+
+demo-blocked: sandbox-image ## Demo of a misbehaving agent being blocked
+	./scripts/demo.sh blocked; test $$? -eq 2
 
 docs-check: ## LICENSE is MIT, Markdown links resolve, sandbox SDK matches global.json
 	$(UV) run python scripts/check_docs.py

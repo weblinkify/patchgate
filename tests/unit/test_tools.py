@@ -84,9 +84,7 @@ def test_unknown_tool_is_rejected(ws: Path) -> None:
 
 
 def test_tool_outside_its_phase_is_rejected(ws: Path) -> None:
-    result = REG.call(
-        "write_file", {"path": "target/src/DocumentVault/A.cs", "content": "x"}, ctx(ws, WritePhase.PLAN)
-    )
+    result = REG.call("write_file", {"path": "target/src/DocumentVault/A.cs", "content": "x"}, ctx(ws, WritePhase.PLAN))
     assert result.reason is ReasonCode.TOOL_NOT_ALLOWED
 
 
@@ -183,9 +181,7 @@ def test_run_tests_rejects_a_filter_with_shell_syntax(ws: Path) -> None:
 
 def test_run_tests_reports_build_errors(ws: Path) -> None:
     out = "/work/target/src/DocumentVault/A.cs(1,1): error CS1002: ; expected [/work/x.csproj]"
-    result = REG.call(
-        "run_tests", {}, ctx(ws, WritePhase.IMPLEMENT, FakeSandbox(exit_code=1, stdout=out, trx=None))
-    )
+    result = REG.call("run_tests", {}, ctx(ws, WritePhase.IMPLEMENT, FakeSandbox(exit_code=1, stdout=out, trx=None)))
     assert "CS1002" in result.output
     assert result.data["build_errors"] == 1
 

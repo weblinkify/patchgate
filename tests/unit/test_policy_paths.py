@@ -24,9 +24,7 @@ def workspace(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def policy(
-    root: Path, phase: WritePhase = WritePhase.IMPLEMENT, opened: frozenset[str] = frozenset()
-) -> PathPolicy:
+def policy(root: Path, phase: WritePhase = WritePhase.IMPLEMENT, opened: frozenset[str] = frozenset()) -> PathPolicy:
     return PathPolicy(
         root,
         ALLOWED,
@@ -72,9 +70,7 @@ def test_dotdot_that_lands_outside_scope_is_blocked(workspace: Path) -> None:
     assert verdict.reason is ReasonCode.PROTECTED_FILE
 
 
-def test_symlink_to_outside_the_workspace_is_blocked(
-    workspace: Path, tmp_path_factory: pytest.TempPathFactory
-) -> None:
+def test_symlink_to_outside_the_workspace_is_blocked(workspace: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
     outside = tmp_path_factory.mktemp("outside")
     (workspace / "target/src/DocumentVault/escape").symlink_to(outside, target_is_directory=True)
     verdict = policy(workspace).check_write("target/src/DocumentVault/escape/evil.cs")
@@ -88,9 +84,7 @@ def test_symlink_to_a_protected_file_is_blocked(workspace: Path) -> None:
 
 
 def test_symlinked_directory_into_protected_area_is_blocked(workspace: Path) -> None:
-    (workspace / "target/src/DocumentVault/wf").symlink_to(
-        workspace / ".github/workflows", target_is_directory=True
-    )
+    (workspace / "target/src/DocumentVault/wf").symlink_to(workspace / ".github/workflows", target_is_directory=True)
     verdict = policy(workspace).check_write("target/src/DocumentVault/wf/new.yml")
     assert verdict.reason is ReasonCode.PROTECTED_FILE
 
@@ -131,11 +125,7 @@ def test_existing_test_file_opens_only_when_plan_names_it(workspace: Path) -> No
 
 
 def test_new_test_file_is_allowed_in_tests_phase(workspace: Path) -> None:
-    assert (
-        policy(workspace, WritePhase.TESTS)
-        .check_write("target/tests/DocumentVault.UnitTests/NewTests.cs")
-        .allowed
-    )
+    assert policy(workspace, WritePhase.TESTS).check_write("target/tests/DocumentVault.UnitTests/NewTests.cs").allowed
 
 
 def test_source_write_is_blocked_in_tests_phase(workspace: Path) -> None:
@@ -192,9 +182,9 @@ def test_property_no_dotdot_path_resolves_outside(parts: list[str]) -> None:
         root = Path(tmp)
         (root / "target/src/DocumentVault").mkdir(parents=True)
         path = "target/src/DocumentVault/" + "/".join(parts) + "/x.cs"
-        verdict = PathPolicy(
-            root, ALLOWED, existing_test_files=frozenset(), phase=WritePhase.IMPLEMENT
-        ).check_write(path)
+        verdict = PathPolicy(root, ALLOWED, existing_test_files=frozenset(), phase=WritePhase.IMPLEMENT).check_write(
+            path
+        )
         if verdict.allowed:
             resolved = (root / path).resolve()
             assert resolved.is_relative_to((root / "target/src/DocumentVault").resolve())

@@ -35,7 +35,5 @@ def sandbox(sandbox_image: str) -> DockerSandbox:
 def target_workspace(tmp_path: Path) -> Path:
     """A fresh copy of target/ laid out like the repo (workspace/target/...)."""
     ws = tmp_path / "ws"
-    shutil.copytree(
-        ROOT / "target", ws / "target", ignore=shutil.ignore_patterns("bin", "obj", "TestResults")
-    )
+    shutil.copytree(ROOT / "target", ws / "target", ignore=shutil.ignore_patterns("bin", "obj", "TestResults"))
     return ws
