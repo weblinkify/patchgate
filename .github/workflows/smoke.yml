@@ -1,8 +1,10 @@
 name: Smoke
 
-# Vercel's Git integration reports each deployment to GitHub. After a successful production
+# Vercel's Git integration reports each deployment to GitHub. This project reports it as a commit
+# status named "Vercel" (and some projects as a GitHub deployment); after a successful production
 # deployment, run a short Playwright check against the live URL. No Vercel token is involved.
 on:
+  status:
   deployment_status:
   workflow_dispatch:
     inputs:
@@ -13,11 +15,17 @@ on:
 permissions:
   contents: read
 
+env:
+  PRODUCTION_URL: https://patchgate-two.vercel.app/
+
 jobs:
   smoke:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+      (github.event_name == 'status' && github.event.context == 'Vercel' &&
+        github.event.state == 'success' && contains(github.event.branches.*.name, 'main')) ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+        github.event.deployment.environment == 'Production')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -36,5 +44,7 @@ jobs:
       - name: Playwright against the deployed viewer
         working-directory: web
         env:
-          SMOKE_URL: ${{ github.event.deployment_status.environment_url || inputs.url }}
+          # A commit status links to the Vercel dashboard, not the site, so pushes to main check
+          # the production address.
+          SMOKE_URL: ${{ inputs.url || github.event.deployment_status.environment_url || env.PRODUCTION_URL }}
         run: npm run test:smoke

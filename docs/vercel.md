@@ -27,10 +27,12 @@ Production: [patchgate-two.vercel.app](https://patchgate-two.vercel.app/).
 
 - Each PR gets a preview deployment, linked from the PR.
 - Each push to `main` deploys to production.
-- Vercel reports every deployment to GitHub as a deployment status. `.github/workflows/smoke.yml`
-  listens for a **successful Production** deployment and runs a short Playwright check against its
-  URL: the page loads, the "Recorded run" label is shown, and the Content Security Policy header is
-  present. You can also start it by hand (**Actions → Smoke → Run workflow**) with a URL.
+- Vercel reports every deployment to GitHub as a commit status named **Vercel**.
+  `.github/workflows/smoke.yml` runs when that status turns successful on `main` (a production
+  deployment) and checks the production address with Playwright: the page loads, the "Recorded run"
+  label is shown, and the Content Security Policy header is present. It also accepts a GitHub
+  deployment status, if Vercel is set to create those. You can start it by hand too
+  (**Actions → Smoke → Run workflow**) with a URL.
 
 ## Security headers
 
