@@ -164,3 +164,8 @@ def test_tracing_can_be_configured_once() -> None:
     configure_tracing(console=True)  # second call is a no-op
     with tracer().start_as_current_span("x") as span:
         assert span is not None
+
+
+def test_store_root_is_absolute(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert RunStore(Path("runs")).root == (tmp_path / "runs").resolve()

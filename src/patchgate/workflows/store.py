@@ -42,7 +42,7 @@ class RunRecord(BaseModel):
 
 class RunStore:
     def __init__(self, root: Path) -> None:
-        self.root = root
+        self.root = root.resolve()  # git runs in other folders; relative paths would break
 
     def run_dir(self, run_id: str) -> Path:
         if not RUN_ID.match(run_id):

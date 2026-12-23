@@ -31,7 +31,7 @@ sandbox-image: ## Build the Docker sandbox image (SDK + offline NuGet packages)
 ifeq ($(SANDBOX_IMAGE_READY),1)
 	docker image inspect $(SANDBOX_IMAGE) --format 'sandbox image {{.Id}}'
 else
-	docker build -t $(SANDBOX_IMAGE) -f src/patchgate/sandbox/image/Dockerfile .
+	docker build -q -t $(SANDBOX_IMAGE) -f src/patchgate/sandbox/image/Dockerfile .
 endif
 
 fmt: ## Auto-format Python and C#
