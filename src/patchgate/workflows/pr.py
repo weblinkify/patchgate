@@ -58,7 +58,7 @@ def build_pr_body(record: RunRecord, audit_head: str) -> str:
         f"- Turns: {run.usage.turns}, tokens: {run.usage.total_tokens}"
         + (" (estimated, scripted)" if meta.provider == "scripted" else "")
         + f", cost: ${run.usage.cost_usd:.4f}",
-        f"- Audit log head: `{audit_head}` (verify with `patchgate audit verify {run.run_id}`)",
+        f"- Audit log head when this was written: `{audit_head}` (verify with `patchgate audit verify {run.run_id}`)",
         "",
         "## AI assistance used?",
         "",
