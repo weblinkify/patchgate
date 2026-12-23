@@ -135,6 +135,8 @@ class DockerSandbox:
                 stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
                 stderr = "sandbox time limit reached"
             seconds = time.monotonic() - start
+            if foreign_owned(copy_dir):
+                subprocess.run(reclaim_argv(self.config, copy_dir), capture_output=True, check=False, timeout=120)
             saved: str | None = None
             results = copy_dir / RESULTS_DIR
             if output_dir is not None and results.is_dir():
@@ -148,6 +150,25 @@ class DockerSandbox:
             seconds=round(seconds, 2),
             output_dir=saved,
         )
+
+
+def foreign_owned(root: Path) -> bool:
+    """True when the container left files the host user does not own (Linux; Docker Desktop remaps owners)."""
+    me = os.getuid()
+    for dirpath, dirnames, filenames in os.walk(root):
+        for name in (*dirnames, *filenames):
+            if (Path(dirpath) / name).lstat().st_uid != me:
+                return True
+    return False
+
+
+def reclaim_argv(config: SandboxConfig, copy_dir: Path) -> list[str]:
+    """Same isolation as a run; uid 10001 opens up only the files it created, so the host can delete the copy."""
+    return [
+        "docker", "run", "--rm", "--network", "none", "--read-only",
+        "--user", f"{SANDBOX_UID}:{SANDBOX_UID}", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "-v", f"{copy_dir}:/work:rw", config.image, "chmod", "-R", "a+rwX", "/work",
+    ]  # fmt: skip
 
 
 def _open_permissions(root: Path) -> None:

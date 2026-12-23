@@ -70,3 +70,23 @@ def test_command_comes_last_after_the_image() -> None:
     argv = _argv()
     image_index = argv.index(SandboxConfig().image)
     assert argv[image_index + 1 :] == ["dotnet", "--version"]
+
+
+def test_reclaim_runs_isolated_as_the_sandbox_user(tmp_path: Path) -> None:
+    from patchgate.sandbox.runner import reclaim_argv  # noqa: PLC0415
+
+    argv = reclaim_argv(SandboxConfig(), tmp_path)
+    assert argv[:3] == ["docker", "run", "--rm"]
+    for flag in ("--network", "--read-only", "--cap-drop", "--security-opt"):
+        assert flag in argv
+    assert argv[argv.index("--user") + 1] == "10001:10001"
+    assert argv[-4:] == ["chmod", "-R", "a+rwX", "/work"]
+    assert "/var/run/docker.sock" not in " ".join(argv)
+
+
+def test_files_owned_by_the_host_user_need_no_reclaim(tmp_path: Path) -> None:
+    from patchgate.sandbox.runner import foreign_owned  # noqa: PLC0415
+
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    (tmp_path / "a" / "b" / "f.txt").write_text("x")
+    assert not foreign_owned(tmp_path)
