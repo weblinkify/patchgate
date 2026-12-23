@@ -6,9 +6,9 @@
   "model": "scripted-v1",
   "scripted": true,
   "note": "Scripted mode replays hand-written agent turns. It tests the harness, not model quality.",
-  "date": "2026-12-23T13:35:10Z",
-  "commit": "17004d8b6275a74a0ba47dd797400b4da9a07476",
-  "inputs_hash": "18a37d97156b4416a54372c06c385518e3652d7552f1a3433aac01fe515db3c0",
+  "date": "2026-12-23T15:07:47Z",
+  "commit": "02c197103bc10e3817c890e77812995944423312",
+  "inputs_hash": "28d2ac5858d8ecfba52b57026ba54999c8c21b6b3ce3b80feff04dc97aa1d4e0",
   "repeats": 1,
   "categories": {
     "spec_to_pr": {

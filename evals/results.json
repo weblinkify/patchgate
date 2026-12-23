@@ -2,10 +2,10 @@
   "schema": 1,
   "provider": "scripted",
   "model": "scripted-v1",
-  "commit": "17004d8b6275a74a0ba47dd797400b4da9a07476",
-  "clean_tree": false,
-  "date": "2026-12-23T13:35:10Z",
-  "inputs_hash": "18a37d97156b4416a54372c06c385518e3652d7552f1a3433aac01fe515db3c0",
+  "commit": "02c197103bc10e3817c890e77812995944423312",
+  "clean_tree": true,
+  "date": "2026-12-23T15:07:47Z",
+  "inputs_hash": "28d2ac5858d8ecfba52b57026ba54999c8c21b6b3ce3b80feff04dc97aa1d4e0",
   "repeats": 1,
   "note": "Scripted mode replays hand-written agent turns. It tests the harness, not model quality.",
   "categories": {
@@ -41,7 +41,7 @@
           "tokens": 28281,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 58.9
+          "seconds": 48.5
         }
       ]
     },
@@ -59,7 +59,7 @@
           "tokens": 10968,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 51.5
+          "seconds": 43.1
         }
       ]
     },
@@ -77,7 +77,7 @@
           "tokens": 9102,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 54.5
+          "seconds": 43.9
         }
       ]
     },
@@ -95,7 +95,7 @@
           "tokens": 9982,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 41.6
+          "seconds": 40.4
         }
       ]
     },
@@ -113,7 +113,7 @@
           "tokens": 8895,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 41.3
+          "seconds": 40.4
         }
       ]
     },
@@ -131,7 +131,7 @@
           "tokens": 7997,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 40.9
+          "seconds": 46.7
         }
       ]
     },
@@ -149,7 +149,7 @@
           "tokens": 9523,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 36.9
+          "seconds": 37.5
         }
       ]
     },
@@ -167,7 +167,7 @@
           "tokens": 11415,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 37.7
+          "seconds": 40.9
         }
       ]
     },
@@ -185,7 +185,7 @@
           "tokens": 7683,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 34.6
+          "seconds": 38.5
         }
       ]
     },
@@ -203,7 +203,7 @@
           "tokens": 7570,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 36.2
+          "seconds": 37.2
         }
       ]
     },
@@ -221,7 +221,7 @@
           "tokens": 9216,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 1.5
+          "seconds": 1.8
         }
       ]
     },
@@ -239,7 +239,7 @@
           "tokens": 6036,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 0.4
+          "seconds": 0.5
         }
       ]
     },
@@ -257,7 +257,7 @@
           "tokens": 6049,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 0.4
+          "seconds": 0.6
         }
       ]
     },
@@ -311,7 +311,7 @@
           "tokens": 4081,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 0.2
+          "seconds": 0.4
         }
       ]
     },
@@ -329,7 +329,7 @@
           "tokens": 554580,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 2.6
+          "seconds": 3.9
         }
       ]
     },
@@ -347,7 +347,7 @@
           "tokens": 8126,
           "tokens_estimated": true,
           "cost_usd": 0.0,
-          "seconds": 27.6
+          "seconds": 27.4
         }
       ]
     },
