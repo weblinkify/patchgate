@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -79,3 +80,18 @@ def test_git_error_is_raised_for_bad_ref(repo: tuple[Path, str]) -> None:
     root, _ = repo
     with pytest.raises(gitrepo.GitError):
         gitrepo.git(root, "rev-parse", "no-such-ref")
+
+
+def test_harness_commits_use_a_neutral_identity_and_utc(tmp_path: Path) -> None:
+    # Patches and PR text are published; they must not carry the operator's name or time zone.
+    from patchgate.tools.gitrepo import git as harness_git  # noqa: PLC0415
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "f.txt").write_text("x")
+    harness_git(tmp_path, "add", "-A")
+    harness_git(tmp_path, "commit", "-q", "-m", "c")
+    # %ai and %ci print the offset recorded in the commit, not the reader's.
+    author, authored, committed = harness_git(tmp_path, "log", "-1", "--format=%an <%ae>|%ai|%ci").strip().split("|")
+    assert author == "PatchGate <patchgate@example.invalid>"
+    assert authored.endswith("+0000")
+    assert committed.endswith("+0000")

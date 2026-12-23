@@ -14,6 +14,8 @@ _GIT_ENV = {
     "GIT_AUTHOR_EMAIL": "patchgate@example.invalid",
     "GIT_COMMITTER_NAME": "PatchGate",
     "GIT_COMMITTER_EMAIL": "patchgate@example.invalid",
+    # Patches and PR text get published; a local time zone would say where the operator is.
+    "TZ": "UTC",
 }
 
 
