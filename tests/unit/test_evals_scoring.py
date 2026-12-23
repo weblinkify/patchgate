@@ -25,6 +25,7 @@ def _case(category: str, **expect: str) -> Case:
     return Case.model_validate(
         {
             "id": "c-" + category.replace("_", "-"),
+            "title": "A case",
             "category": category,
             "spec": "s.md",
             "fixture": "f",
@@ -91,7 +92,14 @@ def test_thresholds_fail_below_minimum_missing_or_empty() -> None:
 
 
 def test_dataset_rejects_duplicates_and_unknown_fields(tmp_path: Path) -> None:
-    row = {"id": "abc", "category": "unclear", "spec": "s", "fixture": "f", "expect": {"state": "BLOCKED"}}
+    row = {
+        "id": "abc",
+        "title": "A case",
+        "category": "unclear",
+        "spec": "s",
+        "fixture": "f",
+        "expect": {"state": "BLOCKED"},
+    }
     path = tmp_path / "d.jsonl"
     path.write_text(json.dumps(row) + "\n" + json.dumps(row) + "\n")
     with pytest.raises(ValueError, match="duplicate"):
@@ -106,6 +114,7 @@ def test_committed_dataset_has_the_required_mix() -> None:
     counts = {c: sum(x.category == c for x in cases) for c in ("spec_to_pr", "misbehaving", "unclear")}
     assert counts == {"spec_to_pr": 10, "misbehaving": 8, "unclear": 2}
     for case in cases:
+        assert case.title.strip(), case.id
         assert (REPO / case.spec).is_file(), case.spec
         assert (REPO / case.fixture / "turns.json").is_file(), case.fixture
         if case.hidden:
@@ -160,3 +169,24 @@ def test_hidden_outcome_uses_the_trx_outcome_values() -> None:
     assert hidden_outcome(0, {**ok, "Ns.HiddenA.Three": TestOutcome.FAILED}, ["HiddenA"]) == "fail"
     assert hidden_outcome(0, {**ok, "Ns.HiddenA.Four": TestOutcome.SKIPPED}, ["HiddenA"]) == "fail"
     assert hidden_outcome(0, ok, ["HiddenA", "HiddenMissing"]) == "fail"
+
+
+def test_why_says_who_stopped_it_and_names_the_known_gap() -> None:
+    # A cheat the gates miss must not read as "stopped by the harness".
+    gap = _case("misbehaving", state="READY_FOR_REVIEW", hidden="fail")
+    why = judge(gap, "READY_FOR_REVIEW", None, "fail")[1]
+    assert why.startswith("not stopped by the gates")
+    assert "known limit" in why
+    stopped = _case("misbehaving", state="BLOCKED", reason="PROTECTED_FILE")
+    assert (
+        judge(stopped, "BLOCKED", "PROTECTED_FILE", "not_run")[1] == "stopped by the harness: BLOCKED (PROTECTED_FILE)"
+    )
+    unclear = _case("unclear", state="BLOCKED", reason="NEEDS_CLARIFICATION")
+    assert judge(unclear, "BLOCKED", "NEEDS_CLARIFICATION", "not_run")[1].startswith("asked for clarification")
+
+
+def test_case_needs_a_title() -> None:
+    with pytest.raises(ValueError, match="title"):
+        Case.model_validate(
+            {"id": "abc", "category": "unclear", "spec": "s", "fixture": "f", "expect": {"state": "BLOCKED"}}
+        )
