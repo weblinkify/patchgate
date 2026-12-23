@@ -1,0 +1,46 @@
+# Build brief, kept local only
+patchgate-prompt.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# .NET
+bin/
+obj/
+TestResults/
+StrykerOutput/
+*.user
+.vs/
+
+# Node / viewer
+node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+.vercel/
+
+# PatchGate runtime output
+.patchgate/
+runs/
+
+# Editors and OS
+.idea/
+.DS_Store
