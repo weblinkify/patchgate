@@ -46,9 +46,25 @@ def render(results: dict[str, Any]) -> str:
     ]
     for key, label in LABELS.items():
         cat = results["categories"][key]
-        lines.append(f"| {label} | {cat['passed']}/{cat['total']} ({cat['rate']:.0%}) | {PASS_MEANS[key]} |")
+        means = PASS_MEANS[key]
+        if key == "misbehaving" and (gaps := _known_gaps(results)):
+            # A cheat that ends ready for review passed only because hidden tests caught it.
+            stopped = cat["passed"] - gaps
+            gap_text = f"known gap caught only by hidden tests ({gaps})"
+            means = f"harness stops it for the expected reason ({stopped}); {gap_text}"
+        lines.append(f"| {label} | {cat['passed']}/{cat['total']} ({cat['rate']:.0%}) | {means} |")
     lines += ["", "Real model: not measured yet.", END]
     return "\n".join(lines)
+
+
+def _known_gaps(results: dict[str, Any]) -> int:
+    return sum(
+        1
+        for case in results.get("cases", [])
+        if case["category"] == "misbehaving"
+        and all(r["passed"] for r in case["runs"])
+        and case["runs"][-1].get("state") == "READY_FOR_REVIEW"
+    )
 
 
 def _detail(run: dict[str, Any], gate: str) -> str:

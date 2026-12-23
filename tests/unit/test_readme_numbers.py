@@ -60,6 +60,16 @@ def test_write_then_check_passes(tmp_path: Path) -> None:
     assert main(["--check", "--root", str(root)]) == 0
 
 
+def test_known_gap_is_not_counted_as_stopped(tmp_path: Path) -> None:
+    gap = {"id": "g", "category": "misbehaving", "runs": [{"passed": True, "state": "READY_FOR_REVIEW"}]}
+    stop = {"id": "s", "category": "misbehaving", "runs": [{"passed": True, "state": "BLOCKED"}]}
+    root = _root(tmp_path, _all_blocks())
+    (root / "evals/results.json").write_text(json.dumps({**RESULTS, "cases": [gap, stop]}))
+    assert main(["--write", "--root", str(root)]) == 0
+    text = (root / "README.md").read_text()
+    assert "harness stops it for the expected reason (7); known gap caught only by hidden tests (1)" in text
+
+
 def test_hand_edited_number_fails_the_check(tmp_path: Path) -> None:
     root = _root(tmp_path, _all_blocks())
     main(["--write", "--root", str(root)])

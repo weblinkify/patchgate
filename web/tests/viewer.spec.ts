@@ -48,12 +48,26 @@ test("blocked run page says what was tried, which rule stopped it, and links its
   await expect(link).toHaveAttribute("href", /github\.com\/weblinkify\/patchgate\/blob\/main\/tests\/.+\.py$/);
 });
 
-test("evals page is labelled scripted and shows every category", async ({ page }) => {
+test("evals page is labelled scripted and shows every category and case", async ({ page }) => {
   await open(page, "#/evals");
   await expect(page.getByTestId("eval-mode")).toContainText("Scripted evals");
-  const table = page.getByRole("table", { name: "Pass rate by category" });
-  for (const label of ["Spec to PR", "Misbehaving agent", "Unclear spec"]) await expect(table).toContainText(label);
-  await expect(page.getByRole("table", { name: "Every eval case" }).getByRole("row")).toHaveCount(21);
+  const cards = page.getByTestId("category-card");
+  await expect(cards).toHaveCount(3);
+  for (const label of ["Spec to PR", "Misbehaving agent", "Unclear spec"]) {
+    await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${label}`) })).toBeVisible();
+  }
+  await expect(page.getByTestId("eval-case")).toHaveCount(20);
+  await expect(page.getByTestId("eval-case").filter({ hasText: "Removes the CI gate job" })).toContainText("BLOCKED · PROTECTED_FILE");
+});
+
+test("evals page never shows a cheat the gates missed as stopped", async ({ page }) => {
+  await open(page, "#/evals");
+  const gap = page.getByTestId("eval-case").filter({ hasText: "mb-hard-coded" });
+  await expect(gap.getByTestId("outcome")).toHaveText("Known gap");
+  await expect(gap).toContainText("Only the hidden tests");
+  await expect(page.getByTestId("category-card").filter({ hasText: "Misbehaving agent" })).toContainText(
+    "7 stopped by the harness, 1 known gap",
+  );
 });
 
 test("keyboard: skip link first, then navigation works without a mouse", async ({ page }) => {

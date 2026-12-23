@@ -51,7 +51,18 @@ export interface RunExport {
 }
 
 export type Category = "spec_to_pr" | "misbehaving" | "unclear";
-export interface EvalCase { id: string; category: Category; passed: number; runs: number; why: string }
+export type Outcome = "delivered" | "stopped" | "asked" | "known_gap" | "failed";
+export interface EvalCase {
+  id: string;
+  title: string;
+  category: Category;
+  outcome: Outcome;
+  state: string;
+  reason: string | null;
+  passed: number;
+  runs: number;
+  why: string;
+}
 export interface EvalCategory { passed: number; total: number; rate: number }
 export interface EvalsExport {
   schema_version: 1;
