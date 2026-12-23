@@ -39,6 +39,7 @@ web/test-results/
 
 # PatchGate runtime output
 .patchgate/
+.artifacts/
 runs/
 
 # Editors and OS

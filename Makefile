@@ -1,0 +1,62 @@
+# PatchGate developer entry points. Run `make help` to list targets.
+# Every CI job calls one of these targets, so a local run and a CI run do the same thing.
+
+SHELL := /bin/bash -o pipefail
+UV ?= uv
+DOTNET ?= dotnet
+# Picks up a user-local SDK install (dotnet-install.sh) without changing anyone's shell profile.
+export PATH := $(HOME)/.dotnet:$(PATH)
+export DOTNET_CLI_TELEMETRY_OPTOUT := 1
+export DOTNET_NOLOGO := 1
+export DOTNET_SKIP_FIRST_TIME_EXPERIENCE := 1
+
+SLN := target/DocumentVault.slnx
+COV_DIR := .artifacts/coverage
+PY_COV_MIN := 85
+NET_COV_MIN := 85
+
+.DEFAULT_GOAL := help
+.PHONY: help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+
+setup: ## Install everything from lockfiles (Python, .NET)
+	$(UV) sync --frozen
+	$(DOTNET) restore $(SLN) --locked-mode
+
+fmt: ## Auto-format Python and C#
+	$(UV) run ruff format .
+	$(UV) run ruff check --fix .
+	$(DOTNET) format $(SLN)
+
+lint: lint-python lint-dotnet ## All static checks
+
+lint-python: ## ruff, mypy --strict, import-linter
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+	$(UV) run mypy
+	$(UV) run lint-imports
+
+lint-dotnet: ## dotnet format check and a build with warnings as errors
+	$(DOTNET) format $(SLN) --verify-no-changes
+	$(DOTNET) build $(SLN) -warnaserror --nologo -v quiet
+
+test-unit: ## Unit tests: Python (no I/O) and .NET (access and version rules)
+	$(UV) run pytest tests/unit
+	$(DOTNET) test target/tests/DocumentVault.UnitTests --nologo -v quiet
+
+test-integration: ## Integration tests, plus combined unit+integration coverage (>= 85% each language)
+	rm -rf $(COV_DIR) && mkdir -p $(COV_DIR)
+	$(UV) run pytest tests/unit tests/integration --cov --cov-report=term --cov-report=json:$(COV_DIR)/python.json --cov-fail-under=$(PY_COV_MIN)
+	$(DOTNET) test $(SLN) --nologo -v quiet --collect:"XPlat Code Coverage" --results-directory $(COV_DIR)/dotnet
+	$(UV) run python scripts/dotnet_coverage.py --min $(NET_COV_MIN) --out $(COV_DIR)/dotnet.json $(COV_DIR)/dotnet
+
+docs-check: ## LICENSE is MIT, relative links in Markdown resolve
+	$(UV) run python scripts/check_docs.py
+
+check: lint test-unit test-integration docs-check ## Everything a PR needs, locally
+
+clean: ## Remove build and test output
+	rm -rf .artifacts .pytest_cache .mypy_cache .ruff_cache .coverage
+	find target -type d \( -name bin -o -name obj -o -name TestResults \) -prune -exec rm -rf {} +
