@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "index",
+  "entries": [
+    {
+      "file": "evals.json",
+      "kind": "evals",
+      "title": "Evals (scripted)",
+      "state": null
+    },
+    {
+      "file": "runs/blocked-edit-workflow.json",
+      "kind": "run",
+      "title": "Spec 001: Grants can expire (stopped: PROTECTED_FILE)",
+      "state": "BLOCKED"
+    },
+    {
+      "file": "runs/grant-expiry.json",
+      "kind": "run",
+      "title": "Spec 001: Grants can expire",
+      "state": "READY_FOR_REVIEW"
+    }
+  ]
+}

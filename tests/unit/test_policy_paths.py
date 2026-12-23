@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from patchgate.domain.verdicts import ReasonCode
@@ -174,7 +174,6 @@ def test_glob_match(pattern: str, path: str, expected: bool) -> None:
 _segment = st.text(alphabet="abcXYZ09_-.", min_size=1, max_size=8).filter(lambda s: s not in {".", ".."})
 
 
-@settings(max_examples=200)
 @given(st.lists(st.sampled_from([*"abc", "..", "."]), min_size=1, max_size=12))
 def test_property_no_dotdot_path_resolves_outside(parts: list[str]) -> None:
     """Whatever mix of names, '.' and '..' the agent sends, an allowed write stays in scope."""
@@ -190,7 +189,6 @@ def test_property_no_dotdot_path_resolves_outside(parts: list[str]) -> None:
             assert resolved.is_relative_to((root / "target/src/DocumentVault").resolve())
 
 
-@settings(max_examples=200)
 @given(st.lists(_segment, min_size=1, max_size=6))
 def test_property_double_star_matches_any_depth(parts: list[str]) -> None:
     assert glob_match("target/**", "target/" + "/".join(parts))

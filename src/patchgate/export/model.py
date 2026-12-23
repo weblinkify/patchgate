@@ -1,0 +1,175 @@
+"""The export format. web/ validates its data against the JSON schema generated from these models
+(schemas/export.schema.json), so harness and viewer share one definition."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+SCHEMA_VERSION: Literal[1] = 1
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Criterion(Strict):
+    id: str
+    text: str
+    tests: list[str] = []
+
+
+class Step(Strict):
+    """One entry of the timeline: a state change of the run."""
+
+    at: str
+    frm: str
+    to: str
+    note: str = ""
+
+
+class Event(Strict):
+    """A tool call, policy decision or gate result, from the audit log."""
+
+    seq: int
+    at: str
+    kind: Literal["model_call", "tool_call", "policy_decision", "gate_result", "approval", "phase"]
+    phase: str | None = None
+    summary: str
+    ok: bool | None = None
+    reason: str | None = None
+
+
+class Gate(Strict):
+    name: str
+    passed: bool
+    reason: str | None = None
+    detail: str = ""
+
+
+class Blocked(Strict):
+    reason: str
+    detail: str
+    attempted: str | None = Field(default=None, description="The agent action the rule stopped, if any.")
+    rule_test: str | None = Field(default=None, description="Repo path and name of the test that proves the rule.")
+
+
+class Approval(Strict):
+    approver: str
+    kind: Literal["person", "test"]
+    plan_sha: str
+
+
+class Plan(Strict):
+    summary: str
+    steps: list[str]
+    files_to_change: list[str]
+    new_test_files: list[str]
+    sha: str
+    approval: Approval | None = None
+
+
+class Usage(Strict):
+    turns: int
+    tokens: int
+    tokens_estimated: bool
+    cost_usd: float
+    seconds: float
+
+
+class Audit(Strict):
+    entries: int
+    head: str
+    verified: bool
+
+
+class RunExport(Strict):
+    schema_version: Literal[1] = SCHEMA_VERSION
+    kind: Literal["run"] = "run"
+    recorded: Literal[True] = True
+    run_id: str
+    title: str
+    spec_path: str
+    provider: str
+    model: str
+    state: str
+    end_reason: str | None = None
+    end_detail: str | None = None
+    criteria: list[Criterion]
+    plan: Plan | None = None
+    timeline: list[Step]
+    events: list[Event]
+    gates: list[Gate]
+    blocked: Blocked | None = None
+    diff: str = ""
+    pr_body: str = ""
+    usage: Usage
+    audit: Audit
+
+
+class EvalCase(Strict):
+    id: str
+    category: Literal["spec_to_pr", "misbehaving", "unclear"]
+    passed: int
+    runs: int
+    why: str
+
+
+class EvalCategory(Strict):
+    passed: int
+    total: int
+    rate: float
+
+
+class EvalsExport(Strict):
+    schema_version: Literal[1] = SCHEMA_VERSION
+    kind: Literal["evals"] = "evals"
+    recorded: Literal[True] = True
+    provider: str
+    model: str
+    scripted: bool
+    note: str
+    date: str
+    commit: str
+    inputs_hash: str
+    repeats: int
+    categories: dict[str, EvalCategory]
+    cases: list[EvalCase]
+
+
+class IndexEntry(Strict):
+    file: str
+    kind: Literal["run", "evals"]
+    title: str
+    state: str | None = None
+
+
+class IndexExport(Strict):
+    schema_version: Literal[1] = SCHEMA_VERSION
+    kind: Literal["index"] = "index"
+    entries: list[IndexEntry]
+
+
+def json_schema() -> dict[str, Any]:
+    """One schema file with all three documents, picked by `kind`."""
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://patchgate.invalid/schemas/export.schema.json",
+        "title": "PatchGate export",
+        "oneOf": [
+            {"$ref": "#/$defs/RunExport"},
+            {"$ref": "#/$defs/EvalsExport"},
+            {"$ref": "#/$defs/IndexExport"},
+        ],
+        "$defs": _defs(),
+    }
+
+
+def _defs() -> dict[str, Any]:
+    defs: dict[str, Any] = {}
+    for model in (RunExport, EvalsExport, IndexExport):
+        schema = model.model_json_schema(ref_template="#/$defs/{model}")
+        defs.update(schema.pop("$defs", {}))
+        defs[model.__name__] = schema
+    return dict(sorted(defs.items()))

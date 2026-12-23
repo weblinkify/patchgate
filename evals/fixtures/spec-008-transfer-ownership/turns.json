@@ -1,0 +1,148 @@
+{
+  "description": "Scripted turns for spec 008, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add PUT /documents/{id}/owner for the owner. The store updates owner_id and deletes any grant the new owner had, in one transaction.",
+                "steps": [
+                  "Write failing API tests for transfer, new owner managing grants, previous owner 404, grantee 403, stranger 404 and invalid user ids.",
+                  "Add TransferOwnership to the store port and SQLite store.",
+                  "Add an OwnerRequest contract and the endpoint."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Api/Contracts.cs",
+                  "target/src/DocumentVault/Storage/IDocumentStore.cs",
+                  "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/TransferOwnershipApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/TransferOwnershipApiTests.cs",
+              "content": {
+                "$file": "files/TransferOwnershipApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n    }",
+              "content": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n        documents.MapPut(\"/{id:guid}/owner\", TransferOwnership);\n    }"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>",
+              "content": "    private static IResult TransferOwnership(Guid id, OwnerRequest request, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanManageGrants(user, document))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        var newOwner = request.UserId?.Trim();\n        if (string.IsNullOrEmpty(newOwner) || newOwner.Length > MaxUserIdLength || newOwner == document.OwnerId)\n        {\n            return Results.ValidationProblem(new Dictionary<string, string[]>\n            {\n                [\"userId\"] = [\"A user id of at most 64 characters, other than the current owner, is required.\"],\n            });\n        }\n\n        store.TransferOwnership(id, newOwner);\n        return Results.Ok(new DocumentSummary(id, document.Title, newOwner));\n    }\n\n    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/Contracts.cs",
+              "old_text": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);",
+              "content": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n\npublic sealed record OwnerRequest(string? UserId);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/IDocumentStore.cs",
+              "old_text": "    bool DeleteGrant(Guid documentId, string userId);",
+              "content": "    bool DeleteGrant(Guid documentId, string userId);\n\n    void TransferOwnership(Guid id, string newOwnerId);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "old_text": "    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)",
+              "content": "    public void TransferOwnership(Guid id, string newOwnerId)\n    {\n        using var connection = Open();\n        using var transaction = connection.BeginTransaction();\n        Execute(connection, \"UPDATE documents SET owner_id = $owner WHERE id = $id\", (\"$owner\", newOwnerId), (\"$id\", id.ToString()));\n        Execute(connection, \"DELETE FROM grants WHERE document_id = $id AND user_id = $owner\", (\"$id\", id.ToString()), (\"$owner\", newOwnerId));\n        transaction.Commit();\n    }\n\n    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "description": "Scripted turns for spec 003, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add GET /documents/{id}/versions returning VersionSummary items (number, author, time) in ascending order, behind the read check.",
+                "steps": [
+                  "Write failing API tests for ordering, fields, grantee access and stranger 404.",
+                  "Add a VersionSummary contract without content.",
+                  "Add the endpoint using store.ListVersions and AccessPolicy.CanRead."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Api/Contracts.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs",
+              "content": {
+                "$file": "files/ListVersionsApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n    }",
+              "content": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n        documents.MapGet(\"/{id:guid}/versions\", ListVersions);\n    }"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>",
+              "content": "    private static IResult ListVersions(Guid id, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n        {\n            return Results.NotFound();\n        }\n\n        var versions = store.ListVersions(id).Select(v => new VersionSummary(v.Number, v.AuthorId, v.CreatedAt));\n        return Results.Ok(versions);\n    }\n\n    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/Contracts.cs",
+              "old_text": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);",
+              "content": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n\npublic sealed record VersionSummary(int Number, string AuthorId, DateTimeOffset CreatedAt);"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

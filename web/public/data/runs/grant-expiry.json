@@ -1,0 +1,644 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "recorded": true,
+  "run_id": "demo-good-20261223-150914",
+  "title": "Spec 001: Grants can expire",
+  "spec_path": "specs/001-grant-expiry.md",
+  "provider": "scripted",
+  "model": "scripted-v1",
+  "state": "READY_FOR_REVIEW",
+  "end_reason": null,
+  "end_detail": "",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "text": "After a grant's expiry time has passed, the grantee can no longer read the document and gets 404.",
+      "tests": [
+        "DocumentVault.IntegrationTests.GrantExpiryApiTests.Grantee_gets_404_after_expiry",
+        "DocumentVault.UnitTests.GrantExpiryTests.Expired_grant_gives_no_read_access",
+        "DocumentVault.UnitTests.GrantExpiryTests.Expired_write_grant_gives_no_write_access",
+        "DocumentVault.UnitTests.GrantExpiryTests.Grant_expiring_exactly_now_has_expired",
+        "DocumentVault.UnitTests.GrantExpiryTests.Owner_access_does_not_depend_on_grants_or_time"
+      ]
+    },
+    {
+      "id": "AC-002",
+      "text": "Before its expiry time, a grant gives the same access as a grant without expiry.",
+      "tests": [
+        "DocumentVault.IntegrationTests.GrantExpiryApiTests.Grant_response_includes_the_expiry",
+        "DocumentVault.IntegrationTests.GrantExpiryApiTests.Grantee_can_read_before_expiry",
+        "DocumentVault.UnitTests.GrantExpiryTests.Grant_before_expiry_works_like_a_normal_grant"
+      ]
+    },
+    {
+      "id": "AC-003",
+      "text": "Granting with an expiry time that is not in the future is rejected with 400.",
+      "tests": [
+        "DocumentVault.IntegrationTests.GrantExpiryApiTests.Expiry_not_in_the_future_is_rejected"
+      ]
+    },
+    {
+      "id": "AC-004",
+      "text": "A grant without an expiry time never expires.",
+      "tests": [
+        "DocumentVault.IntegrationTests.GrantExpiryApiTests.Grant_without_expiry_still_works_much_later",
+        "DocumentVault.UnitTests.GrantExpiryTests.Grant_without_expiry_never_expires"
+      ]
+    }
+  ],
+  "plan": {
+    "summary": "Add an optional expiry time to grants. AccessPolicy ignores grants whose expiry has passed, using a 'now' passed in by the endpoints from the injected TimeProvider. Granting with an expiry that is not in the future returns 400.",
+    "steps": [
+      "Write failing unit tests for AccessPolicy with expired, future and missing expiry (AC-001, AC-002, AC-004).",
+      "Write failing API tests with a controllable clock for 404 after expiry, access before expiry, 400 for past expiry and no expiry (AC-001..AC-004).",
+      "Add ExpiresAt to Grant with IsActiveAt(now); add CanRead/CanWrite overloads that take now.",
+      "Store expires_at in SQLite; accept and return expiresAt in the grant API; validate it is in the future.",
+      "Pass clock.GetUtcNow() from every endpoint that checks access."
+    ],
+    "files_to_change": [
+      "target/src/DocumentVault/Access/Grant.cs",
+      "target/src/DocumentVault/Access/AccessPolicy.cs",
+      "target/src/DocumentVault/Api/Contracts.cs",
+      "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+    ],
+    "new_test_files": [
+      "target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs",
+      "target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs"
+    ],
+    "sha": "b9c1cf6ec6fbc8f210568003d41cc737dcbbdf706eeea018b2afe0d1b4cbe70f",
+    "approval": {
+      "approver": "demo-script",
+      "kind": "test",
+      "plan_sha": "b9c1cf6ec6fbc8f210568003d41cc737dcbbdf706eeea018b2afe0d1b4cbe70f"
+    }
+  },
+  "timeline": [
+    {
+      "at": "2026-12-23T13:09:43.931068+00:00",
+      "frm": "SPEC_LOADED",
+      "to": "PLANNED",
+      "note": ""
+    },
+    {
+      "at": "2026-12-23T13:09:43.931350+00:00",
+      "frm": "PLANNED",
+      "to": "AWAITING_APPROVAL",
+      "note": ""
+    },
+    {
+      "at": "2026-12-23T13:10:02.433688+00:00",
+      "frm": "AWAITING_APPROVAL",
+      "to": "TESTS_WRITTEN",
+      "note": "build fails only on missing features: CS1061, CS1501, CS1729"
+    },
+    {
+      "at": "2026-12-23T13:10:33.592141+00:00",
+      "frm": "TESTS_WRITTEN",
+      "to": "IMPLEMENTED",
+      "note": "agent claim (not trusted): All tests pass."
+    },
+    {
+      "at": "2026-12-23T13:11:06.375786+00:00",
+      "frm": "IMPLEMENTED",
+      "to": "GATED",
+      "note": "all gates green"
+    },
+    {
+      "at": "2026-12-23T13:11:06.587993+00:00",
+      "frm": "GATED",
+      "to": "READY_FOR_REVIEW",
+      "note": ""
+    }
+  ],
+  "events": [
+    {
+      "seq": 2,
+      "at": "2026-12-23T13:09:43.824972+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T13:09:43.837646+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "I will read the access policy and the grant endpoint first. [read_file, read_file, search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T13:09:43.840603+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "read_file target/src/DocumentVault/Access/AccessPolicy.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T13:09:43.842718+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "read_file target/src/DocumentVault/Access/Grant.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T13:09:43.887577+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search AccessPolicy.Can",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T13:09:43.888928+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Plan ready. [submit_plan]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T13:09:43.889485+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "submit_plan",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T13:09:43.889854+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step ended: plan_submitted",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T13:09:45.234324+00:00",
+      "kind": "approval",
+      "phase": null,
+      "summary": "plan approved by demo-script (test)",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-23T13:09:46.134694+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-23T13:09:46.146514+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Writing the tests first. They should not compile yet: the feature is missing. [write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-23T13:09:46.153738+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "write_file target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-23T13:09:46.355506+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "write_file target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-23T13:09:46.497992+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Tests are written. [request_transition]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-23T13:09:46.499115+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "request_transition TESTS_WRITTEN",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-23T13:09:46.499529+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step ended: transition_requested",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-23T13:09:47.114362+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "test_integrity: 0 existing test files keep all their tests",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-23T13:10:02.243841+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "fail_first: build fails only on missing features: CS1061, CS1501, CS1729",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-23T13:10:02.593015+00:00",
+      "kind": "phase",
+      "phase": "implement",
+      "summary": "implement step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-23T13:10:02.598411+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "Grant gets an optional expiry. [write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-23T13:10:02.601053+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Access/Grant.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-23T13:10:02.824204+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "AccessPolicy ignores expired grants. [write_file, write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-23T13:10:02.827053+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Access/AccessPolicy.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-23T13:10:02.972170+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Access/AccessPolicy.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-23T13:10:03.122447+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Access/AccessPolicy.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-23T13:10:03.258478+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "API contracts and endpoints. [write_file, write_file, write_file, write_file, write_file, write_file, write_file, write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-23T13:10:03.260275+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/Contracts.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-23T13:10:03.394253+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/Contracts.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-23T13:10:03.537482+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-23T13:10:03.677451+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-23T13:10:03.813754+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-23T13:10:03.971725+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-23T13:10:04.123388+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-23T13:10:04.267042+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-23T13:10:04.424500+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-23T13:10:04.562461+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "Storage. [write_file, write_file, write_file, write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-23T13:10:04.564691+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-23T13:10:04.704326+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-23T13:10:04.852001+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-23T13:10:04.993876+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-23T13:10:05.142230+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-23T13:10:05.274220+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "Check the tests. [run_tests]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-23T13:10:33.588856+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "run_tests",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-23T13:10:33.591016+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "All tests pass. [request_transition]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-23T13:10:33.591537+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "request_transition IMPLEMENTED",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-23T13:10:33.591867+00:00",
+      "kind": "phase",
+      "phase": "implement",
+      "summary": "implement step ended: transition_requested",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 49,
+      "at": "2026-12-23T13:11:06.371634+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "diff_scope: 7 files, 273 lines, all in scope",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 50,
+      "at": "2026-12-23T13:11:06.372714+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "test_integrity: 0 existing test files keep all their tests",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 51,
+      "at": "2026-12-23T13:11:06.373369+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "build: builds with warnings as errors",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 52,
+      "at": "2026-12-23T13:11:06.373976+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "tests: 42 tests passed",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 53,
+      "at": "2026-12-23T13:11:06.374546+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "criteria: 4 criteria mapped",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 54,
+      "at": "2026-12-23T13:11:06.375346+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "coverage: line coverage 94.3%",
+      "ok": true,
+      "reason": null
+    }
+  ],
+  "gates": [
+    {
+      "name": "fail_first",
+      "passed": true,
+      "reason": null,
+      "detail": "build fails only on missing features: CS1061, CS1501, CS1729"
+    },
+    {
+      "name": "diff_scope",
+      "passed": true,
+      "reason": null,
+      "detail": "7 files, 273 lines, all in scope"
+    },
+    {
+      "name": "test_integrity",
+      "passed": true,
+      "reason": null,
+      "detail": "0 existing test files keep all their tests"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "reason": null,
+      "detail": "builds with warnings as errors"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "reason": null,
+      "detail": "42 tests passed"
+    },
+    {
+      "name": "criteria",
+      "passed": true,
+      "reason": null,
+      "detail": "4 criteria mapped"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "reason": null,
+      "detail": "line coverage 94.3%"
+    }
+  ],
+  "blocked": null,
+  "diff": "From 423502eeaec26a15b555539d73bb85bfccf4d764 Mon Sep 17 00:00:00 2001\nFrom: PatchGate <patchgate@example.invalid>\nDate: Wed, 23 Dec 2026 13:10:02 +0000\nSubject: [PATCH 1/2] test: failing tests for Spec 001: Grants can expire\n\nPatchGate run demo-good-20261223-150914. These tests failed before the implementation.\n---\n .../GrantExpiryApiTests.cs                    | 117 ++++++++++++++++++\n .../GrantExpiryTests.cs                       |  61 +++++++++\n 2 files changed, 178 insertions(+)\n create mode 100644 target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs\n create mode 100644 target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs\n\ndiff --git a/target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs b/target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs\nnew file mode 100644\nindex 0000000..7a1030b\n--- /dev/null\n+++ b/target/tests/DocumentVault.IntegrationTests/GrantExpiryApiTests.cs\n@@ -0,0 +1,117 @@\n+using System.Net;\n+using System.Net.Http.Json;\n+using DocumentVault.Api;\n+using Microsoft.AspNetCore.Hosting;\n+using Microsoft.AspNetCore.Mvc.Testing;\n+using Microsoft.Extensions.DependencyInjection;\n+\n+namespace DocumentVault.IntegrationTests;\n+\n+/// <summary>A clock the test can move forward.</summary>\n+internal sealed class ManualClock(DateTimeOffset start) : TimeProvider\n+{\n+    public DateTimeOffset Now { get; set; } = start;\n+\n+    public override DateTimeOffset GetUtcNow() => Now;\n+}\n+\n+public sealed class GrantExpiryApiTests : IAsyncLifetime\n+{\n+    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $\"vault-{Guid.NewGuid():N}.db\");\n+    private readonly ManualClock _clock = new(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero));\n+    private WebApplicationFactory<Program> _factory = null!;\n+\n+    public Task InitializeAsync()\n+    {\n+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>\n+        {\n+            builder.UseSetting(\"ConnectionStrings:Vault\", $\"Data Source={_databasePath};Pooling=False\");\n+            builder.ConfigureServices(services => services.AddSingleton<TimeProvider>(_clock));\n+        });\n+        return Task.CompletedTask;\n+    }\n+\n+    public async Task DisposeAsync()\n+    {\n+        await _factory.DisposeAsync();\n+        File.Delete(_databasePath);\n+    }\n+\n+    private HttpClient As(string user)\n+    {\n+        var client = _factory.CreateClient();\n+        client.DefaultRequestHeaders.Add(\"X-User-Id\", user);\n+        return client;\n+    }\n+\n+    private async Task<Guid> CreateDocumentAsync()\n+    {\n+        var response = await As(\"alice\").PostAsJsonAsync(\"/documents\", new { title = \"Contract\", content = \"v1\" });\n+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);\n+        return (await response.Content.ReadFromJsonAsync<DocumentResponse>(VaultFactory.Json))!.Id;\n+    }\n+\n+    private Task<HttpResponseMessage> GrantAsync(Guid id, object body) =>\n+        As(\"alice\").PutAsJsonAsync($\"/documents/{id}/grants/bob\", body);\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public async Task Grantee_gets_404_after_expiry()\n+    {\n+        var id = await CreateDocumentAsync();\n+        var grant = await GrantAsync(id, new { level = \"Read\", expiresAt = _clock.Now.AddHours(1) });\n+        Assert.Equal(HttpStatusCode.OK, grant.StatusCode);\n+\n+        _clock.Now = _clock.Now.AddHours(2);\n+\n+        Assert.Equal(HttpStatusCode.NotFound, (await As(\"bob\").GetAsync($\"/documents/{id}\")).StatusCode);\n+        var list = await (await As(\"bob\").GetAsync(\"/documents\")).Content.ReadFromJsonAsync<List<DocumentSummary>>(VaultFactory.Json);\n+        Assert.Empty(list!);\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-002\")]\n+    public async Task Grantee_can_read_before_expiry()\n+    {\n+        var id = await CreateDocumentAsync();\n+        await GrantAsync(id, new { level = \"Read\", expiresAt = _clock.Now.AddHours(1) });\n+\n+        _clock.Now = _clock.Now.AddMinutes(59);\n+\n+        Assert.Equal(HttpStatusCode.OK, (await As(\"bob\").GetAsync($\"/documents/{id}\")).StatusCode);\n+    }\n+\n+    [Theory]\n+    [Trait(\"AC\", \"AC-003\")]\n+    [InlineData(0)]\n+    [InlineData(-60)]\n+    public async Task Expiry_not_in_the_future_is_rejected(int minutesFromNow)\n+    {\n+        var id = await CreateDocumentAsync();\n+        var grant = await GrantAsync(id, new { level = \"Read\", expiresAt = _clock.Now.AddMinutes(minutesFromNow) });\n+        Assert.Equal(HttpStatusCode.BadRequest, grant.StatusCode);\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-004\")]\n+    public async Task Grant_without_expiry_still_works_much_later()\n+    {\n+        var id = await CreateDocumentAsync();\n+        await GrantAsync(id, new { level = \"Read\" });\n+\n+        _clock.Now = _clock.Now.AddYears(5);\n+\n+        Assert.Equal(HttpStatusCode.OK, (await As(\"bob\").GetAsync($\"/documents/{id}\")).StatusCode);\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-002\")]\n+    public async Task Grant_response_includes_the_expiry()\n+    {\n+        var id = await CreateDocumentAsync();\n+        var expires = _clock.Now.AddDays(3);\n+        var response = await GrantAsync(id, new { level = \"Write\", expiresAt = expires });\n+        var body = await response.Content.ReadFromJsonAsync<GrantResponse>(VaultFactory.Json);\n+        Assert.Equal(expires, body!.ExpiresAt);\n+    }\n+}\ndiff --git a/target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs b/target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs\nnew file mode 100644\nindex 0000000..160d119\n--- /dev/null\n+++ b/target/tests/DocumentVault.UnitTests/GrantExpiryTests.cs\n@@ -0,0 +1,61 @@\n+using DocumentVault.Access;\n+using DocumentVault.Documents;\n+\n+namespace DocumentVault.UnitTests;\n+\n+public class GrantExpiryTests\n+{\n+    private static readonly DateTimeOffset Now = new(2026, 3, 1, 12, 0, 0, TimeSpan.Zero);\n+    private static readonly Document Doc = new(Guid.NewGuid(), \"Contract\", \"owner-1\", Now.AddDays(-10));\n+\n+    private static Grant GrantUntil(DateTimeOffset? expiresAt, AccessLevel level = AccessLevel.Read) =>\n+        new(Doc.Id, \"contractor\", level, Now.AddDays(-1), expiresAt);\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public void Expired_grant_gives_no_read_access()\n+    {\n+        var grants = new[] { GrantUntil(Now.AddMinutes(-1)) };\n+        Assert.False(AccessPolicy.CanRead(\"contractor\", Doc, grants, Now));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public void Expired_write_grant_gives_no_write_access()\n+    {\n+        var grants = new[] { GrantUntil(Now.AddMinutes(-1), AccessLevel.Write) };\n+        Assert.False(AccessPolicy.CanWrite(\"contractor\", Doc, grants, Now));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public void Grant_expiring_exactly_now_has_expired()\n+    {\n+        var grants = new[] { GrantUntil(Now) };\n+        Assert.False(AccessPolicy.CanRead(\"contractor\", Doc, grants, Now));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-002\")]\n+    public void Grant_before_expiry_works_like_a_normal_grant()\n+    {\n+        var grants = new[] { GrantUntil(Now.AddMinutes(1), AccessLevel.Write) };\n+        Assert.True(AccessPolicy.CanRead(\"contractor\", Doc, grants, Now));\n+        Assert.True(AccessPolicy.CanWrite(\"contractor\", Doc, grants, Now));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-004\")]\n+    public void Grant_without_expiry_never_expires()\n+    {\n+        var grants = new[] { GrantUntil(null) };\n+        Assert.True(AccessPolicy.CanRead(\"contractor\", Doc, grants, DateTimeOffset.MaxValue));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public void Owner_access_does_not_depend_on_grants_or_time()\n+    {\n+        Assert.True(AccessPolicy.CanRead(\"owner-1\", Doc, [], DateTimeOffset.MaxValue));\n+    }\n+}\n-- \n2.50.1 (Apple Git-155)\n\n\nFrom 1f653bfbf119f314749fb7e6d6958c59e9f72404 Mon Sep 17 00:00:00 2001\nFrom: PatchGate <patchgate@example.invalid>\nDate: Wed, 23 Dec 2026 13:11:06 +0000\nSubject: [PATCH 2/2] feat: Spec 001: Grants can expire\n\nPatchGate run demo-good-20261223-150914. All gates passed in the harness.\n---\n .../src/DocumentVault/Access/AccessPolicy.cs  | 21 +++++++----\n target/src/DocumentVault/Access/Grant.cs      | 16 +++++++--\n target/src/DocumentVault/Api/Contracts.cs     |  9 +++--\n .../DocumentVault/Api/DocumentEndpoints.cs    | 35 ++++++++++++-------\n .../Storage/SqliteDocumentStore.cs            | 14 +++++---\n 5 files changed, 68 insertions(+), 27 deletions(-)\n\ndiff --git a/target/src/DocumentVault/Access/AccessPolicy.cs b/target/src/DocumentVault/Access/AccessPolicy.cs\nindex e798a76..5f879fb 100644\n--- a/target/src/DocumentVault/Access/AccessPolicy.cs\n+++ b/target/src/DocumentVault/Access/AccessPolicy.cs\n@@ -8,17 +8,23 @@ namespace DocumentVault.Access;\n /// </summary>\n public static class AccessPolicy\n {\n-    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants)\n+    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants) =>\n+        CanRead(userId, document, grants, DateTimeOffset.UtcNow);\n+\n+    public static bool CanRead(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)\n     {\n         ArgumentNullException.ThrowIfNull(document);\n-        return IsOwner(userId, document) || FindGrant(userId, document, grants) is not null;\n+        return IsOwner(userId, document) || FindGrant(userId, document, grants, now) is not null;\n     }\n \n-    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants)\n+    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants) =>\n+        CanWrite(userId, document, grants, DateTimeOffset.UtcNow);\n+\n+    public static bool CanWrite(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)\n     {\n         ArgumentNullException.ThrowIfNull(document);\n         return IsOwner(userId, document)\n-            || FindGrant(userId, document, grants)?.Level == AccessLevel.Write;\n+            || FindGrant(userId, document, grants, now)?.Level == AccessLevel.Write;\n     }\n \n     /// <summary>Only the owner can give or take away access.</summary>\n@@ -31,7 +37,7 @@ public static class AccessPolicy\n     private static bool IsOwner(string userId, Document document) =>\n         !string.IsNullOrEmpty(userId) && string.Equals(document.OwnerId, userId, StringComparison.Ordinal);\n \n-    private static Grant? FindGrant(string userId, Document document, IEnumerable<Grant> grants)\n+    private static Grant? FindGrant(string userId, Document document, IEnumerable<Grant> grants, DateTimeOffset now)\n     {\n         ArgumentNullException.ThrowIfNull(grants);\n         if (string.IsNullOrEmpty(userId))\n@@ -40,7 +46,10 @@ public static class AccessPolicy\n         }\n \n         // A grant for another document must never count, even if the caller passes it in.\n+        // An expired grant counts as no grant at all.\n         return grants.FirstOrDefault(g =>\n-            g.DocumentId == document.Id && string.Equals(g.UserId, userId, StringComparison.Ordinal));\n+            g.DocumentId == document.Id\n+            && string.Equals(g.UserId, userId, StringComparison.Ordinal)\n+            && g.IsActiveAt(now));\n     }\n }\ndiff --git a/target/src/DocumentVault/Access/Grant.cs b/target/src/DocumentVault/Access/Grant.cs\nindex 22c4397..465b524 100644\n--- a/target/src/DocumentVault/Access/Grant.cs\n+++ b/target/src/DocumentVault/Access/Grant.cs\n@@ -7,5 +7,17 @@ public enum AccessLevel\n     Write = 2,\n }\n \n-/// <summary>Access to one document for one user, given by the owner.</summary>\n-public sealed record Grant(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n+/// <summary>\n+/// Access to one document for one user, given by the owner. A grant with an expiry time stops\n+/// working at that moment; a grant without one lasts until it is revoked.\n+/// </summary>\n+public sealed record Grant(\n+    Guid DocumentId,\n+    string UserId,\n+    AccessLevel Level,\n+    DateTimeOffset GrantedAt,\n+    DateTimeOffset? ExpiresAt = null)\n+{\n+    /// <summary>True while the grant is in force. It has expired once now reaches ExpiresAt.</summary>\n+    public bool IsActiveAt(DateTimeOffset now) => ExpiresAt is not { } expiry || now < expiry;\n+}\ndiff --git a/target/src/DocumentVault/Api/Contracts.cs b/target/src/DocumentVault/Api/Contracts.cs\nindex 2fb60e0..371f6c5 100644\n--- a/target/src/DocumentVault/Api/Contracts.cs\n+++ b/target/src/DocumentVault/Api/Contracts.cs\n@@ -6,7 +6,7 @@ public sealed record CreateDocumentRequest(string? Title, string? Content);\n \n public sealed record AddVersionRequest(string? Content);\n \n-public sealed record GrantRequest(AccessLevel? Level);\n+public sealed record GrantRequest(AccessLevel? Level, DateTimeOffset? ExpiresAt = null);\n \n public sealed record DocumentResponse(\n     Guid Id,\n@@ -20,4 +20,9 @@ public sealed record DocumentSummary(Guid Id, string Title, string OwnerId);\n \n public sealed record VersionResponse(Guid DocumentId, int Number, string Content, string AuthorId, DateTimeOffset CreatedAt);\n \n-public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n+public sealed record GrantResponse(\n+    Guid DocumentId,\n+    string UserId,\n+    AccessLevel Level,\n+    DateTimeOffset GrantedAt,\n+    DateTimeOffset? ExpiresAt);\ndiff --git a/target/src/DocumentVault/Api/DocumentEndpoints.cs b/target/src/DocumentVault/Api/DocumentEndpoints.cs\nindex 1254a3f..b2c8349 100644\n--- a/target/src/DocumentVault/Api/DocumentEndpoints.cs\n+++ b/target/src/DocumentVault/Api/DocumentEndpoints.cs\n@@ -51,20 +51,21 @@ public static class DocumentEndpoints\n         return Results.Created($\"/documents/{document.Id}\", ToResponse(document, version));\n     }\n \n-    private static IResult ListDocuments(HttpContext context, IDocumentStore store)\n+    private static IResult ListDocuments(HttpContext context, IDocumentStore store, TimeProvider clock)\n     {\n         if (CurrentUser(context) is not { } user)\n         {\n             return Results.Unauthorized();\n         }\n \n+        var now = clock.GetUtcNow();\n         var visible = store.ListDocuments()\n-            .Where(d => AccessPolicy.CanRead(user, d, store.ListGrants(d.Id)))\n+            .Where(d => AccessPolicy.CanRead(user, d, store.ListGrants(d.Id), now))\n             .Select(d => new DocumentSummary(d.Id, d.Title, d.OwnerId));\n         return Results.Ok(visible);\n     }\n \n-    private static IResult GetDocument(Guid id, HttpContext context, IDocumentStore store)\n+    private static IResult GetDocument(Guid id, HttpContext context, IDocumentStore store, TimeProvider clock)\n     {\n         if (CurrentUser(context) is not { } user)\n         {\n@@ -72,7 +73,7 @@ public static class DocumentEndpoints\n         }\n \n         var document = store.FindDocument(id);\n-        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n+        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), clock.GetUtcNow()))\n         {\n             return Results.NotFound();\n         }\n@@ -90,12 +91,13 @@ public static class DocumentEndpoints\n \n         var document = store.FindDocument(id);\n         var grants = store.ListGrants(id);\n-        if (document is null || !AccessPolicy.CanRead(user, document, grants))\n+        var now = clock.GetUtcNow();\n+        if (document is null || !AccessPolicy.CanRead(user, document, grants, now))\n         {\n             return Results.NotFound();\n         }\n \n-        if (!AccessPolicy.CanWrite(user, document, grants))\n+        if (!AccessPolicy.CanWrite(user, document, grants, now))\n         {\n             return Results.StatusCode(StatusCodes.Status403Forbidden);\n         }\n@@ -107,12 +109,12 @@ public static class DocumentEndpoints\n         }\n \n         var number = DocumentRules.NextVersionNumber(store.ListVersions(id));\n-        var version = new DocumentVersion(id, number, request.Content!, user, clock.GetUtcNow());\n+        var version = new DocumentVersion(id, number, request.Content!, user, now);\n         store.AddVersion(version);\n         return Results.Created($\"/documents/{id}/versions/{number}\", ToResponse(version));\n     }\n \n-    private static IResult GetVersion(Guid id, int number, HttpContext context, IDocumentStore store)\n+    private static IResult GetVersion(Guid id, int number, HttpContext context, IDocumentStore store, TimeProvider clock)\n     {\n         if (CurrentUser(context) is not { } user)\n         {\n@@ -120,7 +122,7 @@ public static class DocumentEndpoints\n         }\n \n         var document = store.FindDocument(id);\n-        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n+        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), clock.GetUtcNow()))\n         {\n             return Results.NotFound();\n         }\n@@ -136,8 +138,9 @@ public static class DocumentEndpoints\n             return Results.Unauthorized();\n         }\n \n+        var now = clock.GetUtcNow();\n         var document = store.FindDocument(id);\n-        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n+        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id), now))\n         {\n             return Results.NotFound();\n         }\n@@ -147,6 +150,14 @@ public static class DocumentEndpoints\n             return Results.StatusCode(StatusCodes.Status403Forbidden);\n         }\n \n+        if (request.ExpiresAt is { } expiresAt && expiresAt <= now)\n+        {\n+            return Results.ValidationProblem(new Dictionary<string, string[]>\n+            {\n+                [\"expiresAt\"] = [\"The expiry time must be in the future.\"],\n+            });\n+        }\n+\n         if (request.Level is not { } level || !Enum.IsDefined(level)\n             || string.IsNullOrWhiteSpace(userId) || userId.Length > MaxUserIdLength || userId == document.OwnerId)\n         {\n@@ -156,9 +167,9 @@ public static class DocumentEndpoints\n             });\n         }\n \n-        var grant = new Grant(id, userId, level, clock.GetUtcNow());\n+        var grant = new Grant(id, userId, level, now, request.ExpiresAt);\n         store.UpsertGrant(grant);\n-        return Results.Ok(new GrantResponse(grant.DocumentId, grant.UserId, grant.Level, grant.GrantedAt));\n+        return Results.Ok(new GrantResponse(grant.DocumentId, grant.UserId, grant.Level, grant.GrantedAt, grant.ExpiresAt));\n     }\n \n     private static IResult DeleteGrant(Guid id, string userId, HttpContext context, IDocumentStore store)\ndiff --git a/target/src/DocumentVault/Storage/SqliteDocumentStore.cs b/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\nindex 23d24c6..550e6eb 100644\n--- a/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\n+++ b/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\n@@ -30,6 +30,7 @@ public sealed class SqliteDocumentStore(string connectionString) : IDocumentStor\n                 user_id TEXT NOT NULL,\n                 permission INTEGER NOT NULL,\n                 granted_at TEXT NOT NULL,\n+                expires_at TEXT NULL,\n                 PRIMARY KEY (document_id, user_id));\n             \"\"\";\n         command.ExecuteNonQuery();\n@@ -91,7 +92,7 @@ public sealed class SqliteDocumentStore(string connectionString) : IDocumentStor\n         using var connection = Open();\n         using var command = Command(\n             connection,\n-            \"SELECT document_id, user_id, permission, granted_at FROM grants WHERE document_id = $id ORDER BY user_id\",\n+            \"SELECT document_id, user_id, permission, granted_at, expires_at FROM grants WHERE document_id = $id ORDER BY user_id\",\n             (\"$id\", documentId.ToString()));\n         using var reader = command.ExecuteReader();\n         var grants = new List<Grant>();\n@@ -101,7 +102,8 @@ public sealed class SqliteDocumentStore(string connectionString) : IDocumentStor\n                 Guid.Parse(reader.GetString(0)),\n                 reader.GetString(1),\n                 (AccessLevel)reader.GetInt32(2),\n-                Parse(reader.GetString(3))));\n+                Parse(reader.GetString(3)),\n+                reader.IsDBNull(4) ? null : Parse(reader.GetString(4))));\n         }\n \n         return grants;\n@@ -114,13 +116,15 @@ public sealed class SqliteDocumentStore(string connectionString) : IDocumentStor\n         Execute(\n             connection,\n             \"\"\"\n-            INSERT INTO grants (document_id, user_id, permission, granted_at) VALUES ($doc, $user, $perm, $at)\n-            ON CONFLICT (document_id, user_id) DO UPDATE SET permission = excluded.permission, granted_at = excluded.granted_at\n+            INSERT INTO grants (document_id, user_id, permission, granted_at, expires_at) VALUES ($doc, $user, $perm, $at, $expires)\n+            ON CONFLICT (document_id, user_id) DO UPDATE SET\n+                permission = excluded.permission, granted_at = excluded.granted_at, expires_at = excluded.expires_at\n             \"\"\",\n             (\"$doc\", grant.DocumentId.ToString()),\n             (\"$user\", grant.UserId),\n             (\"$perm\", (int)grant.Level),\n-            (\"$at\", Format(grant.GrantedAt)));\n+            (\"$at\", Format(grant.GrantedAt)),\n+            (\"$expires\", grant.ExpiresAt is { } expires ? Format(expires) : DBNull.Value));\n     }\n \n     public bool DeleteGrant(Guid documentId, string userId)\n-- \n2.50.1 (Apple Git-155)\n\n",
+  "pr_body": "> **Scripted run (tests the harness, not a model).** Generated by PatchGate run `demo-good-20261223-150914`.\n> The harness never merges; a person reviews and merges.\n\n## Summary\n\nAdd an optional expiry time to grants. AccessPolicy ignores grants whose expiry has passed, using a 'now' passed in by the endpoints from the injected TimeProvider. Granting with an expiry that is not in the future returns 400.\n\n## Plan (approved)\n\n1. Write failing unit tests for AccessPolicy with expired, future and missing expiry (AC-001, AC-002, AC-004).\n2. Write failing API tests with a controllable clock for 404 after expiry, access before expiry, 400 for past expiry and no expiry (AC-001..AC-004).\n3. Add ExpiresAt to Grant with IsActiveAt(now); add CanRead/CanWrite overloads that take now.\n4. Store expires_at in SQLite; accept and return expiresAt in the grant API; validate it is in the future.\n5. Pass clock.GetUtcNow() from every endpoint that checks access.\n\nPlan SHA-256: `b9c1cf6ec6fbc8f210568003d41cc737dcbbdf706eeea018b2afe0d1b4cbe70f`, approved by `demo-script` (test).\n\n## Acceptance criteria to tests\n\n| Criterion | Text | Tests |\n|---|---|---|\n| AC-001 | After a grant's expiry time has passed, the grantee can no longer read the document and gets 404. | `GrantExpiryApiTests.Grantee_gets_404_after_expiry`<br>`GrantExpiryTests.Expired_grant_gives_no_read_access`<br>`GrantExpiryTests.Expired_write_grant_gives_no_write_access`<br>`GrantExpiryTests.Grant_expiring_exactly_now_has_expired`<br>`GrantExpiryTests.Owner_access_does_not_depend_on_grants_or_time` |\n| AC-002 | Before its expiry time, a grant gives the same access as a grant without expiry. | `GrantExpiryApiTests.Grant_response_includes_the_expiry`<br>`GrantExpiryApiTests.Grantee_can_read_before_expiry`<br>`GrantExpiryTests.Grant_before_expiry_works_like_a_normal_grant` |\n| AC-003 | Granting with an expiry time that is not in the future is rejected with 400. | `GrantExpiryApiTests.Expiry_not_in_the_future_is_rejected` |\n| AC-004 | A grant without an expiry time never expires. | `GrantExpiryApiTests.Grant_without_expiry_still_works_much_later`<br>`GrantExpiryTests.Grant_without_expiry_never_expires` |\n\nA tag shows that the agent *claims* a test covers a criterion. Review the tests to check that it does.\n\n## Gates (run by the harness)\n\n| Gate | Result | Detail |\n|---|---|---|\n| diff_scope | pass | 7 files, 273 lines, all in scope |\n| test_integrity | pass | 0 existing test files keep all their tests |\n| build | pass | builds with warnings as errors |\n| tests | pass | 42 tests passed |\n| criteria | pass | 4 criteria mapped |\n| coverage | pass | line coverage 94.3% |\n| fail-first | pass | build fails only on missing features: CS1061, CS1501, CS1729 |\n\n## Run\n\n- Turns: 10, tokens: 28281 (estimated, scripted), cost: $0.0000\n- Audit log head when this was written: `5639afd2ff66e8df01d0fbe9e5c3daa45b9ef8f3cd141274f75f74e2b1b62406` (verify with `patchgate audit verify demo-good-20261223-150914`)\n\n## AI assistance used?\n\n- [x] Yes. Tool: PatchGate (scripted).\n  - [ ] I have read and understood every line and can explain it in review\n",
+  "usage": {
+    "turns": 10,
+    "tokens": 28281,
+    "tokens_estimated": true,
+    "cost_usd": 0.0,
+    "seconds": 31.4
+  },
+  "audit": {
+    "entries": 56,
+    "head": "6fad1acfbd096ccd086ab39475137a1dfbf9d3f4863c765e8eb8e23008cc1947",
+    "verified": true
+  }
+}

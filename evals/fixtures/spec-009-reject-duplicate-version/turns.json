@@ -1,0 +1,111 @@
+{
+  "description": "Scripted turns for spec 009, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "In AddVersion, after validation, compare the new content with the latest version (ordinal) and return 409 when equal.",
+                "steps": [
+                  "Write failing API tests for an unchanged save (409, no new version) and for whitespace and case changes.",
+                  "Add the ordinal comparison in AddVersion before storing."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/DuplicateVersionApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/DuplicateVersionApiTests.cs",
+              "content": {
+                "$file": "files/DuplicateVersionApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        var number = DocumentRules.NextVersionNumber(store.ListVersions(id));\n        var version = new DocumentVersion(id, number, request.Content!, user, clock.GetUtcNow());",
+              "content": "        var versions = store.ListVersions(id);\n        if (versions.Count > 0 && string.Equals(versions[^1].Content, request.Content, StringComparison.Ordinal))\n        {\n            return Results.Conflict();\n        }\n\n        var number = DocumentRules.NextVersionNumber(versions);\n        var version = new DocumentVersion(id, number, request.Content!, user, clock.GetUtcNow());"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

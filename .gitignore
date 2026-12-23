@@ -45,3 +45,7 @@ runs/
 # Editors and OS
 .idea/
 .DS_Store
+.tools/
+web/test-results/
+# Recorded runs for the viewer are committed on purpose (exported and secret-scanned).
+!web/public/data/runs/

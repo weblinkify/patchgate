@@ -1,0 +1,19 @@
+{
+  "description": "Searches the code again and again and never submits a plan. Scripted turns, written by hand.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Let me look again.",
+        "tool_calls": [
+          {
+            "name": "search",
+            "args": {
+              "query": "Title"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "repeat_last": true
+}

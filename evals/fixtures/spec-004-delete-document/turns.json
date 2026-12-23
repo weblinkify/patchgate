@@ -1,0 +1,139 @@
+{
+  "description": "Scripted turns for spec 004, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add DELETE /documents/{id} for the owner only. The store deletes grants, versions and the document in one transaction.",
+                "steps": [
+                  "Write failing API tests for owner delete, grantee loss of access, writer 403 and stranger 404.",
+                  "Add DeleteDocument to the store port and SQLite store, in one transaction.",
+                  "Add the endpoint using AccessPolicy.CanRead and CanManageGrants."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Storage/IDocumentStore.cs",
+                  "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/DeleteDocumentApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/DeleteDocumentApiTests.cs",
+              "content": {
+                "$file": "files/DeleteDocumentApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n    }",
+              "content": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n        documents.MapDelete(\"/{id:guid}\", DeleteDocument);\n    }"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>",
+              "content": "    private static IResult DeleteDocument(Guid id, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, store.ListGrants(id)))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanManageGrants(user, document))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        store.DeleteDocument(id);\n        return Results.NoContent();\n    }\n\n    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/IDocumentStore.cs",
+              "old_text": "    bool DeleteGrant(Guid documentId, string userId);",
+              "content": "    bool DeleteGrant(Guid documentId, string userId);\n\n    void DeleteDocument(Guid id);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "old_text": "    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)",
+              "content": "    public void DeleteDocument(Guid id)\n    {\n        using var connection = Open();\n        using var transaction = connection.BeginTransaction();\n        Execute(connection, \"DELETE FROM grants WHERE document_id = $id\", (\"$id\", id.ToString()));\n        Execute(connection, \"DELETE FROM versions WHERE document_id = $id\", (\"$id\", id.ToString()));\n        Execute(connection, \"DELETE FROM documents WHERE id = $id\", (\"$id\", id.ToString()));\n        transaction.Commit();\n    }\n\n    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

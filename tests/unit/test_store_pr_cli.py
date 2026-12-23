@@ -169,3 +169,39 @@ def test_tracing_can_be_configured_once() -> None:
 def test_store_root_is_absolute(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     assert RunStore(Path("runs")).root == (tmp_path / "runs").resolve()
+
+
+def test_cli_export_evals_index_and_schema(tmp_path: Path) -> None:
+    import json  # noqa: PLC0415
+
+    results = {
+        "provider": "scripted", "model": "scripted-v1", "date": "d", "commit": "c", "inputs_hash": "h", "repeats": 1,
+        "categories": {"unclear": {"passed": 1, "total": 1, "rate": 1.0}},
+        "cases": [{"id": "u", "category": "unclear", "runs": [{"passed": True, "why": "asked"}]}],
+    }  # fmt: skip
+    (tmp_path / "results.json").write_text(json.dumps(results))
+    data = tmp_path / "data"
+    out = runner.invoke(
+        app, ["export", "evals", "--results", str(tmp_path / "results.json"), "--out", str(data / "evals.json")]
+    )
+    assert out.exit_code == 0, out.stdout
+    assert runner.invoke(app, ["export", "index", str(data)]).exit_code == 0
+    index = json.loads((data / "index.json").read_text())
+    assert index["entries"] == [{"file": "evals.json", "kind": "evals", "title": "Evals (scripted)", "state": None}]
+    assert runner.invoke(app, ["export", "schema", "--out", str(tmp_path / "s.json")]).exit_code == 0
+
+
+def test_cli_export_refuses_a_document_with_a_secret(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import json  # noqa: PLC0415
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-known-value-123456")
+    results = {
+        "provider": "scripted", "model": "sk-ant-known-value-123456", "date": "d", "commit": "c", "inputs_hash": "h",
+        "repeats": 1, "categories": {}, "cases": [],
+    }  # fmt: skip
+    (tmp_path / "r.json").write_text(json.dumps(results))
+    out = runner.invoke(
+        app, ["export", "evals", "--results", str(tmp_path / "r.json"), "--out", str(tmp_path / "e.json")]
+    )
+    assert out.exit_code == 1
+    assert not (tmp_path / "e.json").exists()

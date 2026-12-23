@@ -16,14 +16,19 @@ PY_COV_MIN := 85
 NET_COV_MIN := 85
 
 .DEFAULT_GOAL := help
-.PHONY: sandbox-image test-e2e demo demo-blocked help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
+.PHONY: setup-core setup-web lint-web test-viewer readme-numbers mutation property-nightly evals-repeat security security-image sandbox-image test-e2e demo demo-blocked evals evals-record evals-check help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Install everything from lockfiles (Python, .NET)
+setup: setup-core setup-web ## Install everything from lockfiles (Python, .NET, viewer)
+
+setup-core: ## Python and .NET only
 	$(UV) sync --frozen
 	$(DOTNET) restore $(SLN) --locked-mode
+
+setup-web: ## Viewer packages from web/package-lock.json
+	cd web && npm ci
 
 SANDBOX_IMAGE ?= patchgate-sandbox:local
 
@@ -39,7 +44,7 @@ fmt: ## Auto-format Python and C#
 	$(UV) run ruff check --fix .
 	$(DOTNET) format $(SLN)
 
-lint: lint-python lint-dotnet ## All static checks
+lint: lint-python lint-dotnet lint-web ## All static checks
 
 lint-python: ## ruff, mypy --strict, import-linter
 	$(UV) run ruff check .
@@ -70,10 +75,57 @@ demo: sandbox-image ## Offline Spec to PR demo with the scripted provider (no AP
 demo-blocked: sandbox-image ## Demo of a misbehaving agent being blocked
 	./scripts/demo.sh blocked; test $$? -eq 2
 
-docs-check: ## LICENSE is MIT, Markdown links resolve, sandbox SDK matches global.json
-	$(UV) run python scripts/check_docs.py
+evals: sandbox-image ## Scripted eval suite against evals/thresholds.json (tests the harness, not a model)
+	$(UV) run python -m evals.runner run --workers 3 $(if $(GITHUB_STEP_SUMMARY),--summary "$(GITHUB_STEP_SUMMARY)")
 
-check: lint test-unit test-integration docs-check ## Everything a PR needs, locally
+evals-record: sandbox-image ## Run the scripted evals and write evals/results.json (commit it)
+	$(UV) run python -m evals.runner run --workers 3 --write
+
+evals-repeat: sandbox-image ## Scripted evals 3 times, to find flaky behaviour (nightly)
+	$(UV) run python -m evals.runner run --workers 3 --repeat 3 $(if $(GITHUB_STEP_SUMMARY),--summary "$(GITHUB_STEP_SUMMARY)")
+
+evals-check: ## Fail if evals/results.json was made from other inputs than the current ones
+	$(UV) run python -m evals.runner hash --check
+
+ZIZMOR := zizmor==1.33.1
+TOOLS := $(CURDIR)/.tools/bin
+
+mutation: ## Stryker.NET mutation testing on target/ (minimum in target/stryker-config.json, may only go up)
+	cd target && dotnet tool restore
+	# Run from the project folder: next to the .slnx, Stryker switches to solution mode.
+	cd target/src/DocumentVault && dotnet stryker --config-file ../../stryker-config.json --output $(CURDIR)/.artifacts/stryker
+
+property-nightly: ## Hypothesis with the large nightly example budget on path and policy rules
+	HYPOTHESIS_PROFILE=nightly $(UV) run pytest tests/unit/test_policy_paths.py tests/unit/test_policy_secrets.py tests/unit/test_policy_commands.py tests/unit/test_policy_diff_rules.py -p no:cacheprovider
+
+security: ## Secrets, dependency and workflow scans (scanners from scripts/install-scanners.sh)
+	PATH="$(TOOLS):$$PATH" gitleaks git --redact --no-banner .
+	mkdir -p .artifacts
+	$(UV) export --frozen --no-emit-project --all-groups --format requirements-txt -q -o .artifacts/requirements.txt
+	$(UV) run pip-audit --strict --disable-pip --require-hashes -r .artifacts/requirements.txt
+	$(UV) run python scripts/dotnet_vulnerable.py
+	cd web && npm audit --audit-level=low
+	PATH="$(TOOLS):$$PATH" actionlint
+	$(UV) tool run $(ZIZMOR) --min-severity low .github
+	PATH="$(TOOLS):$$PATH" trivy fs --quiet --scanners vuln --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs .venv,.tools,.patchgate .
+
+security-image: sandbox-image ## Trivy scan of the sandbox image (HIGH and CRITICAL with a fix available)
+	PATH="$(TOOLS):$$PATH" trivy image --quiet --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $(SANDBOX_IMAGE)
+
+readme-numbers: ## Regenerate the eval numbers in README.md from evals/results.json
+	$(UV) run python scripts/readme_numbers.py --write
+
+lint-web: ## Viewer typecheck, ESLint, and data files checked against the shared schema
+	cd web && npm run typecheck && npm run lint && npm run validate:data
+
+test-viewer: ## Playwright on the built viewer: axe (light and dark), CSP, keyboard, mobile
+	cd web && npm run test:e2e
+
+docs-check: ## LICENSE is MIT, Markdown links resolve, sandbox SDK matches global.json, README numbers match results
+	$(UV) run python scripts/check_docs.py
+	$(UV) run python scripts/readme_numbers.py --check
+
+check: lint test-unit test-integration test-e2e test-viewer evals-check evals docs-check ## Everything a PR needs, locally
 
 clean: ## Remove build and test output
 	rm -rf .artifacts .pytest_cache .mypy_cache .ruff_cache .coverage

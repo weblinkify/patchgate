@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import secrets
 import sys
 from datetime import UTC, datetime
@@ -15,6 +16,8 @@ from patchgate.audit.log import verify
 from patchgate.config import Settings
 from patchgate.domain.run import ApprovalError, Approver
 from patchgate.domain.states import RunState
+from patchgate.export.build import ExportError, export_evals, export_run, render
+from patchgate.export.model import IndexEntry, IndexExport, json_schema
 from patchgate.models.protocol import ModelProvider
 from patchgate.models.scripted import ScriptedProvider, SimulatedCrash
 from patchgate.sandbox.runner import DockerSandbox, SandboxConfig
@@ -24,6 +27,8 @@ from patchgate.workflows.store import RunRecord, RunStore
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="PatchGate: an AI harness for .NET delivery.")
 audit_app = typer.Typer(no_args_is_help=True, help="Audit log commands.")
 app.add_typer(audit_app, name="audit")
+export_app = typer.Typer(no_args_is_help=True, help="Write viewer JSON (secret-scanned) for web/.")
+app.add_typer(export_app, name="export")
 
 EXIT_BLOCKED = 2
 EXIT_FAILED = 3
@@ -192,6 +197,64 @@ def audit_verify(
         return
     typer.echo(f"BROKEN: {result.message} (first bad entry: {result.first_bad})", err=True)
     raise typer.Exit(1)
+
+
+def _write_export(document: object, out: Path) -> None:
+    try:
+        text = render(document, Settings.from_env().known_secrets())  # type: ignore[arg-type]
+    except ExportError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text)
+    typer.echo(f"wrote {out}")
+
+
+@export_app.command("run")
+def export_run_cmd(
+    run_id: str,
+    out: Annotated[Path, typer.Option(help="JSON file to write, e.g. web/public/data/runs/x.json.")],
+    runs_dir: RunsDir = DEFAULT_RUNS,
+) -> None:
+    """Export one recorded run."""
+    _write_export(_guard_crash(lambda: export_run(RunStore(runs_dir), run_id)), out)
+
+
+@export_app.command("evals")
+def export_evals_cmd(
+    out: Annotated[Path, typer.Option(help="JSON file to write.")],
+    results: Annotated[Path, typer.Option(help="Eval results file.")] = Path("evals/results.json"),
+) -> None:
+    """Export eval results."""
+    _write_export(export_evals(json.loads(results.read_text())), out)
+
+
+@export_app.command("index")
+def export_index_cmd(data_dir: Annotated[Path, typer.Argument(help="Folder with exported JSON.")]) -> None:
+    """Write index.json listing every exported document in the folder."""
+    entries = []
+    for path in sorted(data_dir.rglob("*.json")):
+        if path.name == "index.json":
+            continue
+        doc = json.loads(path.read_text())
+        rel = path.relative_to(data_dir).as_posix()
+        if doc.get("kind") == "run":
+            reason = doc.get("end_reason")
+            title = f"{doc['title']} (stopped: {reason})" if reason else doc["title"]
+            entries.append(IndexEntry(file=rel, kind="run", title=title, state=doc["state"]))
+        elif doc.get("kind") == "evals":
+            entries.append(IndexEntry(file=rel, kind="evals", title=f"Evals ({doc['provider']})"))
+    _write_export(IndexExport(entries=entries), data_dir / "index.json")
+
+
+@export_app.command("schema")
+def export_schema_cmd(
+    out: Annotated[Path, typer.Option(help="Schema file.")] = Path("schemas/export.schema.json"),
+) -> None:
+    """Write the JSON schema shared with web/."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(json_schema(), indent=2) + "\n")
+    typer.echo(f"wrote {out}")
 
 
 if __name__ == "__main__":  # pragma: no cover

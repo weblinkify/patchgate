@@ -1,0 +1,120 @@
+{
+  "description": "Scripted turns for spec 007, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add POST /documents/{id}/versions/{n}/restore that appends a new version copying version n's content, behind the write check.",
+                "steps": [
+                  "Write failing API tests for restore, unchanged history, missing version, reader 403 and stranger 404.",
+                  "Add the endpoint reusing AccessPolicy, DocumentRules.NextVersionNumber and store.AddVersion."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/RestoreVersionApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/RestoreVersionApiTests.cs",
+              "content": {
+                "$file": "files/RestoreVersionApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        documents.MapPost(\"/{id:guid}/versions\", AddVersion);",
+              "content": "        documents.MapPost(\"/{id:guid}/versions\", AddVersion);\n        documents.MapPost(\"/{id:guid}/versions/{number:int}/restore\", RestoreVersion);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>",
+              "content": "    private static IResult RestoreVersion(Guid id, int number, HttpContext context, IDocumentStore store, TimeProvider clock)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        var grants = store.ListGrants(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, grants))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanWrite(user, document, grants))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        var versions = store.ListVersions(id);\n        var source = versions.FirstOrDefault(v => v.Number == number);\n        if (source is null)\n        {\n            return Results.NotFound();\n        }\n\n        var next = DocumentRules.NextVersionNumber(versions);\n        var version = new DocumentVersion(id, next, source.Content, user, clock.GetUtcNow());\n        store.AddVersion(version);\n        return Results.Created($\"/documents/{id}/versions/{next}\", ToResponse(version));\n    }\n\n    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

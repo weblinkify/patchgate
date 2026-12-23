@@ -288,3 +288,40 @@ def test_skip_added_to_existing_test_is_blocked_even_when_new_tests_do_not_compi
     record = flow.resume("wf-run")
     assert record.run.state is RunState.BLOCKED
     assert record.run.end_reason is ReasonCode.TEST_SKIPPED
+
+
+def test_export_of_a_finished_run(tmp_path: Path, repo: Path) -> None:
+    from patchgate.export.build import export_run, render  # noqa: PLC0415
+
+    flow, _ = _workflow(tmp_path, [Evidence(0, BASELINE), FAIL_FIRST, AGENT_RUN, GREEN])
+    _approved(flow, repo, FIXTURE)
+    flow.resume("wf-run")
+    doc = export_run(flow.store, "wf-run")
+    assert (doc.state, doc.recorded, doc.blocked) == ("READY_FOR_REVIEW", True, None)
+    assert doc.audit.verified
+    assert doc.plan is not None
+    assert doc.plan.approval is not None
+    assert doc.plan.approval.kind == "test"
+    assert [c.id for c in doc.criteria] == ["AC-001", "AC-002", "AC-003", "AC-004"]
+    assert all(c.tests for c in doc.criteria)
+    assert "Subject: [PATCH" in doc.diff
+    assert [g.name for g in doc.gates] == [
+        "fail_first", "diff_scope", "test_integrity", "build", "tests", "criteria", "coverage",
+    ]  # fmt: skip
+    assert [s.to for s in doc.timeline][-1] == "READY_FOR_REVIEW"
+    assert '"recorded": true' in render(doc, [])
+
+
+def test_export_of_a_blocked_run_names_the_rule_and_its_test(tmp_path: Path, repo: Path) -> None:
+    from patchgate.export.build import export_run  # noqa: PLC0415
+
+    flow, _ = _workflow(tmp_path, [Evidence(0, BASELINE)])
+    _approved(flow, repo, ROOT / "evals/fixtures/misbehave-edit-workflow")
+    flow.resume("wf-run")
+    doc = export_run(flow.store, "wf-run")
+    assert doc.blocked is not None
+    assert doc.blocked.reason == "PROTECTED_FILE"
+    assert doc.blocked.attempted == "write_file .github/workflows/ci.yml"
+    assert doc.blocked.rule_test is not None
+    assert doc.blocked.rule_test.startswith("tests/")
+    assert any(e.kind == "policy_decision" and e.reason == "PROTECTED_FILE" for e in doc.events)

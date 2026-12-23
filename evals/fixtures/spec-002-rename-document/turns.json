@@ -1,0 +1,148 @@
+{
+  "description": "Scripted turns for spec 002, written by hand. They test the harness, not a model.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add PUT /documents/{id}/title. Writers rename after the same title validation as create; readers get 403, others 404.",
+                "steps": [
+                  "Write failing API tests for rename by owner and writer, invalid titles, reader 403 and stranger 404.",
+                  "Add UpdateTitle to the store port and SQLite store.",
+                  "Add a RenameRequest contract and the endpoint, reusing DocumentRules.ValidateTitle and AccessPolicy."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Api/Contracts.cs",
+                  "target/src/DocumentVault/Storage/IDocumentStore.cs",
+                  "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs",
+              "content": {
+                "$file": "files/RenameDocumentApiTests.cs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ],
+    "implement": [
+      {
+        "text": "Implementing the feature.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n    }",
+              "content": "        documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n        documents.MapPut(\"/{id:guid}/title\", RenameDocument);\n    }"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+              "old_text": "    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>",
+              "content": "    private static IResult RenameDocument(Guid id, RenameRequest request, HttpContext context, IDocumentStore store)\n    {\n        if (CurrentUser(context) is not { } user)\n        {\n            return Results.Unauthorized();\n        }\n\n        var document = store.FindDocument(id);\n        var grants = store.ListGrants(id);\n        if (document is null || !AccessPolicy.CanRead(user, document, grants))\n        {\n            return Results.NotFound();\n        }\n\n        if (!AccessPolicy.CanWrite(user, document, grants))\n        {\n            return Results.StatusCode(StatusCodes.Status403Forbidden);\n        }\n\n        var errors = DocumentRules.ValidateTitle(request.Title);\n        if (errors.Count > 0)\n        {\n            return Results.ValidationProblem(new Dictionary<string, string[]> { [\"title\"] = [.. errors] });\n        }\n\n        var title = request.Title!.Trim();\n        store.UpdateTitle(id, title);\n        return Results.Ok(new DocumentSummary(id, title, document.OwnerId));\n    }\n\n    private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/Contracts.cs",
+              "old_text": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);",
+              "content": "public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n\npublic sealed record RenameRequest(string? Title);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/IDocumentStore.cs",
+              "old_text": "    bool DeleteGrant(Guid documentId, string userId);",
+              "content": "    bool DeleteGrant(Guid documentId, string userId);\n\n    void UpdateTitle(Guid id, string title);"
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+              "old_text": "    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)",
+              "content": "    public void UpdateTitle(Guid id, string title)\n    {\n        using var connection = Open();\n        Execute(connection, \"UPDATE documents SET title = $title WHERE id = $id\", (\"$title\", title), (\"$id\", id.ToString()));\n    }\n\n    private static void InsertVersion(SqliteConnection connection, DocumentVersion version)"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Check the tests.",
+        "tool_calls": [
+          {
+            "name": "run_tests",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "All tests pass.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "IMPLEMENTED",
+              "claim": "all tests pass"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

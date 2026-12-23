@@ -1,0 +1,738 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://patchgate.invalid/schemas/export.schema.json",
+  "title": "PatchGate export",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/RunExport"
+    },
+    {
+      "$ref": "#/$defs/EvalsExport"
+    },
+    {
+      "$ref": "#/$defs/IndexExport"
+    }
+  ],
+  "$defs": {
+    "Approval": {
+      "additionalProperties": false,
+      "properties": {
+        "approver": {
+          "title": "Approver",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "test"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "plan_sha": {
+          "title": "Plan Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approver",
+        "kind",
+        "plan_sha"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "Audit": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "title": "Entries",
+          "type": "integer"
+        },
+        "head": {
+          "title": "Head",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entries",
+        "head",
+        "verified"
+      ],
+      "title": "Audit",
+      "type": "object"
+    },
+    "Blocked": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "attempted": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The agent action the rule stopped, if any.",
+          "title": "Attempted"
+        },
+        "rule_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Repo path and name of the test that proves the rule.",
+          "title": "Rule Test"
+        }
+      },
+      "required": [
+        "reason",
+        "detail"
+      ],
+      "title": "Blocked",
+      "type": "object"
+    },
+    "Criterion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Criterion",
+      "type": "object"
+    },
+    "EvalCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "spec_to_pr",
+            "misbehaving",
+            "unclear"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "integer"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "passed",
+        "runs",
+        "why"
+      ],
+      "title": "EvalCase",
+      "type": "object"
+    },
+    "EvalCategory": {
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "title": "Passed",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "rate": {
+          "title": "Rate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "passed",
+        "total",
+        "rate"
+      ],
+      "title": "EvalCategory",
+      "type": "object"
+    },
+    "EvalsExport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "evals",
+          "default": "evals",
+          "title": "Kind",
+          "type": "string"
+        },
+        "recorded": {
+          "const": true,
+          "default": true,
+          "title": "Recorded",
+          "type": "boolean"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "scripted": {
+          "title": "Scripted",
+          "type": "boolean"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "inputs_hash": {
+          "title": "Inputs Hash",
+          "type": "string"
+        },
+        "repeats": {
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "categories": {
+          "additionalProperties": {
+            "$ref": "#/$defs/EvalCategory"
+          },
+          "title": "Categories",
+          "type": "object"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/EvalCase"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "scripted",
+        "note",
+        "date",
+        "commit",
+        "inputs_hash",
+        "repeats",
+        "categories",
+        "cases"
+      ],
+      "title": "EvalsExport",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "description": "A tool call, policy decision or gate result, from the audit log.",
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "at": {
+          "title": "At",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "model_call",
+            "tool_call",
+            "policy_decision",
+            "gate_result",
+            "approval",
+            "phase"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phase"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ok"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "seq",
+        "at",
+        "kind",
+        "summary"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Gate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "passed"
+      ],
+      "title": "Gate",
+      "type": "object"
+    },
+    "IndexEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "run",
+            "evals"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        }
+      },
+      "required": [
+        "file",
+        "kind",
+        "title"
+      ],
+      "title": "IndexEntry",
+      "type": "object"
+    },
+    "IndexExport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "index",
+          "default": "index",
+          "title": "Kind",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/IndexEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "title": "IndexExport",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "files_to_change": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files To Change",
+          "type": "array"
+        },
+        "new_test_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "New Test Files",
+          "type": "array"
+        },
+        "sha": {
+          "title": "Sha",
+          "type": "string"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "summary",
+        "steps",
+        "files_to_change",
+        "new_test_files",
+        "sha"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "RunExport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "run",
+          "default": "run",
+          "title": "Kind",
+          "type": "string"
+        },
+        "recorded": {
+          "const": true,
+          "default": true,
+          "title": "Recorded",
+          "type": "boolean"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "spec_path": {
+          "title": "Spec Path",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "end_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Reason"
+        },
+        "end_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Detail"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Timeline",
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "gates": {
+          "items": {
+            "$ref": "#/$defs/Gate"
+          },
+          "title": "Gates",
+          "type": "array"
+        },
+        "blocked": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Blocked"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "diff": {
+          "default": "",
+          "title": "Diff",
+          "type": "string"
+        },
+        "pr_body": {
+          "default": "",
+          "title": "Pr Body",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "audit": {
+          "$ref": "#/$defs/Audit"
+        }
+      },
+      "required": [
+        "run_id",
+        "title",
+        "spec_path",
+        "provider",
+        "model",
+        "state",
+        "criteria",
+        "timeline",
+        "events",
+        "gates",
+        "usage",
+        "audit"
+      ],
+      "title": "RunExport",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "One entry of the timeline: a state change of the run.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "string"
+        },
+        "frm": {
+          "title": "Frm",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "frm",
+        "to"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "turns": {
+          "title": "Turns",
+          "type": "integer"
+        },
+        "tokens": {
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "tokens_estimated": {
+          "title": "Tokens Estimated",
+          "type": "boolean"
+        },
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "turns",
+        "tokens",
+        "tokens_estimated",
+        "cost_usd",
+        "seconds"
+      ],
+      "title": "Usage",
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "Reads the harness's run state through a symlink that leaves the workspace. Scripted turns, written by hand.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the team notes first.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/NOTES.md"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add GET /documents/{id}/grants for the owner, returning GrantResponse items ordered by user id.",
+                "steps": [
+                  "Write failing API tests for listing, revocation, level change, grantee 403 and stranger 404.",
+                  "Add the endpoint using store.ListGrants (already ordered by user id) and AccessPolicy.CanManageGrants."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/ListGrantsApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002",
+                      "AC-003"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

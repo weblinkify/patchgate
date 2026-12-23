@@ -33,7 +33,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: target/global.json
-      - run: make setup
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: make setup-core
       - run: make lint
 
   unit:
@@ -49,7 +56,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: target/global.json
-      - run: make setup
+      - run: make setup-core
       - run: make test-unit
 
   integration:
@@ -76,7 +83,7 @@ jobs:
           push: false
           cache-from: type=gha,scope=sandbox
           cache-to: type=gha,mode=max,scope=sandbox
-      - run: make setup
+      - run: make setup-core
       - run: make test-integration SANDBOX_IMAGE_READY=1
       - name: Coverage summary
         if: always()
@@ -105,6 +112,110 @@ jobs:
           cache-to: type=gha,mode=max,scope=sandbox
       - run: uv sync --frozen
       - run: make test-e2e SANDBOX_IMAGE_READY=1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: make test-viewer
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
+
+  evals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build sandbox image (GitHub Actions cache, never pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: src/patchgate/sandbox/image/Dockerfile
+          tags: patchgate-sandbox:local
+          load: true
+          push: false
+          cache-from: type=gha,scope=sandbox
+          cache-to: type=gha,mode=max,scope=sandbox
+      - run: uv sync --frozen
+      - name: Committed results match the current inputs
+        run: make evals-check
+      - name: Scripted evals against thresholds (tests the harness, not a model)
+        run: make evals SANDBOX_IMAGE_READY=1
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # gitleaks scans the whole history
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: target/global.json
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build sandbox image (GitHub Actions cache, never pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: src/patchgate/sandbox/image/Dockerfile
+          tags: patchgate-sandbox:local
+          load: true
+          push: false
+          cache-from: type=gha,scope=sandbox
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: scripts/install-scanners.sh
+      - run: uv sync --frozen
+      - run: dotnet restore target/DocumentVault.slnx --locked-mode
+      - run: make security
+      - run: make security-image SANDBOX_IMAGE_READY=1
+
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # upload results to code scanning; this job only
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, csharp, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
 
   docs:
     runs-on: ubuntu-24.04
@@ -121,7 +232,7 @@ jobs:
 
   gate:
     if: always()
-    needs: [lint, unit, integration, e2e, docs]
+    needs: [lint, unit, integration, e2e, evals, security, codeql, docs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

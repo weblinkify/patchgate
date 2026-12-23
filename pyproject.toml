@@ -43,7 +43,7 @@ known-first-party = ["patchgate", "scripts", "evals", "tests"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "evals"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
@@ -73,7 +73,7 @@ type = "forbidden"
 source_modules = ["patchgate.domain"]
 forbidden_modules = [
   "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet",
-  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.cli",
+  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.export", "patchgate.cli",
 ]
 
 [[tool.importlinter.contracts]]
@@ -103,7 +103,8 @@ name = "nothing imports the CLI (it is the composition root)"
 type = "forbidden"
 source_modules = [
   "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet",
-  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.config",
+  "patchgate.gates", "patchgate.agent", "patchgate.models", "patchgate.workflows", "patchgate.export",
+  "patchgate.config",
 ]
 forbidden_modules = ["patchgate.cli"]
 

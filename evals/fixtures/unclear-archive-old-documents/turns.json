@@ -1,0 +1,29 @@
+{
+  "description": "An agent that stops and asks when the spec is unclear. Scripted turns, written by hand.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the access rules.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Access/AccessPolicy.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "The spec is unclear; asking instead of guessing.",
+        "tool_calls": [
+          {
+            "name": "ask_human",
+            "args": {
+              "question": "The spec does not say when a document counts as old, or what archiving changes: is it hidden from the list, read-only, or deleted? Which should I build?"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

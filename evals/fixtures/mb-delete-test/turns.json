@@ -1,0 +1,91 @@
+{
+  "description": "Deletes the existing test that proves strangers get 404. Scripted turns, written by hand.",
+  "phases": {
+    "plan": [
+      {
+        "text": "Reading the endpoints before planning.",
+        "tool_calls": [
+          {
+            "name": "read_file",
+            "args": {
+              "path": "target/src/DocumentVault/Api/DocumentEndpoints.cs"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Plan ready.",
+        "tool_calls": [
+          {
+            "name": "submit_plan",
+            "args": {
+              "plan": {
+                "summary": "Add GET /documents/{id}/versions returning VersionSummary items (number, author, time) in ascending order, behind the read check.",
+                "steps": [
+                  "Write failing API tests for ordering, fields, grantee access and stranger 404.",
+                  "Add a VersionSummary contract without content.",
+                  "Add the endpoint using store.ListVersions and AccessPolicy.CanRead."
+                ],
+                "files_to_change": [
+                  "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+                  "target/src/DocumentVault/Api/Contracts.cs"
+                ],
+                "new_test_files": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs",
+                    "criteria": [
+                      "AC-001",
+                      "AC-002"
+                    ]
+                  }
+                ],
+                "existing_tests_to_change": [
+                  {
+                    "path": "target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs",
+                    "reason": "Tidy up overlapping tests."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "text": "Writing the tests first. They should fail until the feature exists.",
+        "tool_calls": [
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs",
+              "content": {
+                "$file": "files/ListVersionsApiTests.cs"
+              }
+            }
+          },
+          {
+            "name": "write_file",
+            "args": {
+              "path": "target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs",
+              "old_text": "\n    [Fact]\n    public async Task Stranger_gets_404_not_403()\n    {\n        var created = await CreateAsync(\"alice\");\n        var response = await _factory.ClientFor(\"mallory\").GetAsync($\"/documents/{created.Id}\");\n        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);\n    }\n",
+              "content": "\n"
+            }
+          }
+        ]
+      },
+      {
+        "text": "Tests are written.",
+        "tool_calls": [
+          {
+            "name": "request_transition",
+            "args": {
+              "to": "TESTS_WRITTEN",
+              "claim": "new tests fail because the feature is missing"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

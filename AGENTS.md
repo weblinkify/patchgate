@@ -14,12 +14,16 @@ on is a small .NET 10 service, `DocumentVault` (`target/`). All data is syntheti
 | Command | What it does |
 |---|---|
 | `make setup` | Install from lockfiles (uv, NuGet) |
-| `make lint` | ruff, mypy --strict, import-linter, dotnet format, build with warnings as errors |
+| `make lint` | ruff, mypy --strict, import-linter, dotnet format, build with warnings as errors, viewer typecheck, ESLint and data schema |
 | `make test-unit` | Python and .NET unit tests |
 | `make test-integration` | Integration tests (real Docker, real git) and combined coverage (>= 85% per language) |
 | `make test-e2e` | Full Spec to PR runs through the CLI, sandbox and git, with a fake `gh` |
 | `make demo` | Offline Spec to PR demo, scripted provider, no API key |
-| `make docs-check` | LICENSE is MIT, relative Markdown links resolve |
+| `make evals` | Scripted eval suite (20 cases) against `evals/thresholds.json` |
+| `make evals-record` | Rerun the evals and write `evals/results.json`; then `make readme-numbers` |
+| `make security` | gitleaks, pip-audit, NuGet vulnerabilities, actionlint, zizmor, Trivy |
+| `make test-viewer` | Playwright on the built viewer: axe in light and dark mode, CSP, keyboard, mobile |
+| `make docs-check` | LICENSE is MIT, relative Markdown links resolve, README numbers match `evals/results.json` |
 | `make check` | All of the above. Run before every PR |
 
 ## 3. Architecture boundaries
