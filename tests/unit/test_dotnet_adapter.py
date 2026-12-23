@@ -4,7 +4,7 @@ import pytest
 
 from patchgate.domain.criteria import TestOutcome
 from patchgate.dotnet.build_errors import parse_build_errors
-from patchgate.dotnet.coverage import line_rate, merge_cobertura
+from patchgate.dotnet.coverage import find_reports, line_rate, merge_cobertura
 from patchgate.dotnet.tests_source import parse_test_methods
 from patchgate.dotnet.trx import parse_trx_files
 
@@ -117,5 +117,13 @@ def test_coverage_merge_is_a_union(
     for name, hits in (("a", hits_a), ("b", hits_b)):
         lines = "".join(f'<line number="{i + 1}" hits="{h}"/>' for i, h in enumerate(hits))
         (tmp_path / name).mkdir()
-        (tmp_path / name / "coverage.cobertura.xml").write_text(COBERTURA.format(f="X.cs", lines=lines))
-    assert line_rate(merge_cobertura(sorted(tmp_path.rglob("coverage.cobertura.xml")))) == expected
+        (tmp_path / name / "host_2026-12-23.cobertura.xml").write_text(COBERTURA.format(f="X.cs", lines=lines))
+    assert line_rate(merge_cobertura(sorted(tmp_path.rglob("*.cobertura.xml")))) == expected
+
+
+def test_find_reports_picks_up_microsoft_collector_names(tmp_path: Path) -> None:
+    (tmp_path / "guid1").mkdir()
+    (tmp_path / "guid1" / "host_2026-12-23.10_00_00.cobertura.xml").write_text("<coverage/>")
+    (tmp_path / "guid1" / "results.trx").write_text("<x/>")
+    (tmp_path / "other.xml").write_text("<x/>")
+    assert [p.name for p in find_reports(tmp_path)] == ["host_2026-12-23.10_00_00.cobertura.xml"]

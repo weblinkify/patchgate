@@ -1,6 +1,6 @@
-"""Merge Coverlet cobertura reports and fail if line coverage is below a minimum.
+"""Merge Cobertura reports and fail if line coverage is below a minimum.
 
-Coverlet writes one report per test project. A line counts as covered if any report hit it,
+The collector may write one report per test project. A line counts as covered if any report hit it,
 so unit and integration tests are measured together, as the spec asks.
 """
 
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from patchgate.dotnet.coverage import line_rate, merge_cobertura
+from patchgate.dotnet.coverage import find_reports, line_rate, merge_cobertura
 
 
 def merge(reports: list[Path]) -> dict[tuple[str, int], bool]:
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, help="write {'line_rate': ...} here")
     args = parser.parse_args(argv)
 
-    reports = sorted(args.directory.rglob("coverage.cobertura.xml"))
+    reports = find_reports(args.directory)
     if not reports:
         print(f"no coverage reports under {args.directory}", file=sys.stderr)
         return 1

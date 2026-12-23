@@ -63,7 +63,7 @@ test-unit: ## Unit tests: Python (no I/O) and .NET (access and version rules)
 test-integration: sandbox-image ## Integration tests (real Docker sandbox, real git), plus combined unit+integration coverage (>= 85% each language)
 	rm -rf $(COV_DIR) && mkdir -p $(COV_DIR)
 	$(UV) run pytest tests/unit tests/integration --cov --cov-report=term --cov-report=json:$(COV_DIR)/python.json --cov-fail-under=$(PY_COV_MIN)
-	$(DOTNET) test $(SLN) --nologo -v quiet --collect:"XPlat Code Coverage" --results-directory $(COV_DIR)/dotnet
+	$(DOTNET) test $(SLN) --nologo -v quiet --collect:"Code Coverage;Format=cobertura" --results-directory $(COV_DIR)/dotnet
 	$(UV) run python scripts/dotnet_coverage.py --min $(NET_COV_MIN) --out $(COV_DIR)/dotnet.json $(COV_DIR)/dotnet
 
 test-e2e: sandbox-image ## End-to-end Spec to PR runs through the real CLI, Docker sandbox and git (fake gh)

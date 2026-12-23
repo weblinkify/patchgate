@@ -26,7 +26,7 @@ def _dotnet_test(args: Mapping[str, object]) -> list[str]:
     argv = ["dotnet", "test", SOLUTION, *_restore_args()]
     argv += ["--logger", "trx;LogFilePrefix=results", "--results-directory", RESULTS_DIR]
     if args.get("coverage"):
-        argv += ["--collect", "XPlat Code Coverage"]
+        argv += ["--collect", "Code Coverage;Format=cobertura"]
     test_filter = args.get("filter")
     if test_filter is not None:
         if not isinstance(test_filter, str) or not _FILTER.match(test_filter):

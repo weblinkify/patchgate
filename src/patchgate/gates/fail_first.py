@@ -2,7 +2,7 @@
 
 Accepted: every new test fails with an xUnit assertion, or the build fails with only
 "missing symbol" errors located in the new test files. A test that already passes proves
-nothing. This is a heuristic; its limits are in docs/adr/0005 and THREAT_MODEL.md.
+nothing. This is a heuristic; its limits are in THREAT_MODEL.md.
 """
 
 from __future__ import annotations

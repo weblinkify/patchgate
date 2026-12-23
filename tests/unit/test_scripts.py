@@ -18,14 +18,14 @@ def _report(path: Path, file: str, hits: dict[int, int]) -> None:
 
 
 def test_coverage_counts_a_line_covered_by_any_report(tmp_path: Path) -> None:
-    _report(tmp_path / "a" / "coverage.cobertura.xml", "A.cs", {1: 1, 2: 0, 3: 0, 4: 0})
-    _report(tmp_path / "b" / "coverage.cobertura.xml", "A.cs", {1: 0, 2: 3, 3: 0, 4: 0})
-    merged = dotnet_coverage.merge(sorted(tmp_path.rglob("coverage.cobertura.xml")))
+    _report(tmp_path / "a" / "host_2026-12-23.cobertura.xml", "A.cs", {1: 1, 2: 0, 3: 0, 4: 0})
+    _report(tmp_path / "b" / "host_2026-12-23.cobertura.xml", "A.cs", {1: 0, 2: 3, 3: 0, 4: 0})
+    merged = dotnet_coverage.merge(sorted(tmp_path.rglob("*.cobertura.xml")))
     assert dotnet_coverage.rate(merged) == pytest.approx(0.5)
 
 
 def test_coverage_fails_below_minimum(tmp_path: Path) -> None:
-    _report(tmp_path / "a" / "coverage.cobertura.xml", "A.cs", {1: 1, 2: 0})
+    _report(tmp_path / "a" / "host_2026-12-23.cobertura.xml", "A.cs", {1: 1, 2: 0})
     assert dotnet_coverage.main([str(tmp_path), "--min", "85"]) == 1
     assert dotnet_coverage.main([str(tmp_path), "--min", "50", "--out", str(tmp_path / "o.json")]) == 0
     assert '"line_rate": 50.0' in (tmp_path / "o.json").read_text()

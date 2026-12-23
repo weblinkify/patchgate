@@ -77,7 +77,7 @@ class QueueSandbox:
             (output_dir / "results.trx").write_text(trx(item.results))
             if item.coverage is not None:
                 (output_dir / "c1").mkdir()
-                (output_dir / "c1" / "coverage.cobertura.xml").write_text(cobertura(item.coverage))
+                (output_dir / "c1" / "host_2026-12-23.cobertura.xml").write_text(cobertura(item.coverage))
         return SandboxResult(
             exit_code=item.exit_code,
             stdout=item.stdout,

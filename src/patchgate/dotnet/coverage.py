@@ -1,10 +1,18 @@
-"""Merge Coverlet cobertura reports: a line is covered if any report hit it."""
+"""Find and merge Cobertura coverage reports: a line is covered if any report hit it.
+
+Reports come from Microsoft's "Code Coverage" collector with Format=cobertura, which names them
+<machine>_<date>.cobertura.xml in a per-run folder. (coverlet.collector was dropped: it bundles a
+vulnerable Microsoft.Bcl.Cryptography, CVE-2026-128145.)"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from patchgate.dotnet.safe_xml import parse_file
+
+
+def find_reports(directory: Path) -> list[Path]:
+    return sorted(directory.rglob("*.cobertura.xml"))
 
 
 def merge_cobertura(reports: list[Path]) -> dict[tuple[str, int], bool]:

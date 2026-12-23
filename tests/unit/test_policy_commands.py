@@ -39,3 +39,10 @@ def test_unknown_argument_is_rejected() -> None:
 
 def test_build_command_has_warnings_as_errors() -> None:
     assert "-warnaserror" in build_command("dotnet_build", {})
+
+
+def test_coverage_uses_the_microsoft_collector_with_cobertura_output() -> None:
+    # coverlet.collector bundles a vulnerable Microsoft.Bcl.Cryptography (CVE-2026-128145).
+    argv = build_command("dotnet_test", {"coverage": True})
+    assert argv[argv.index("--collect") + 1] == "Code Coverage;Format=cobertura"
+    assert "XPlat Code Coverage" not in argv

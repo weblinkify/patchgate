@@ -19,6 +19,10 @@ RUN NUGET_PACKAGES=/opt/nuget/packages dotnet restore DocumentVault.slnx --locke
     && chmod -R a+rX /opt/nuget \
     && rm -rf /seed /root/.nuget /tmp/*
 
+# dotnet-user-jwts bundles a vulnerable Microsoft.Bcl.Cryptography (CVE-2026-128145) and the sandbox
+# never uses it; deleting it is smaller than waiting for a patched SDK image.
+RUN rm -rf /usr/share/dotnet/sdk/*/DotnetTools/dotnet-user-jwts
+
 RUN useradd --uid 10001 --user-group --no-create-home --home-dir /home/sandbox sandbox
 
 USER 10001:10001

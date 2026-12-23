@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from patchgate.domain.criteria import TestOutcome
 from patchgate.dotnet.build_errors import BuildError, parse_build_errors
-from patchgate.dotnet.coverage import line_rate, merge_cobertura
+from patchgate.dotnet.coverage import find_reports, line_rate, merge_cobertura
 from patchgate.dotnet.safe_xml import UnsafeXmlError
 from patchgate.dotnet.trx import TrxResult, parse_trx_files
 from patchgate.policy.commands import build_command
@@ -43,7 +43,7 @@ def collect_evidence(sandbox: Sandbox, workspace: Path, artifacts_dir: Path, *, 
         results = parse_trx_files(out_dir)
         rate: float | None = None
         if coverage:
-            reports = sorted(out_dir.rglob("coverage.cobertura.xml"))
+            reports = find_reports(out_dir)
             rate = line_rate(merge_cobertura(reports)) if reports else None
     except UnsafeXmlError:
         results, rate = {}, None
