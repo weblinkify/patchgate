@@ -1,7 +1,7 @@
 # PatchGate sandbox image: the .NET SDK pinned to the version in target/global.json, plus every
 # NuGet package the target needs, so restore works with --network none.
 # `make docs-check` fails if this SDK version and target/global.json differ.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831
 
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
