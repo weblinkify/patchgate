@@ -44,7 +44,10 @@ def test_export_evals_counts_runs_and_labels_scripted() -> None:
         "provider": "scripted", "model": "scripted-v1", "date": "d", "commit": "c", "inputs_hash": "h", "repeats": 2,
         "note": "tests the harness",
         "categories": {"unclear": {"passed": 1, "total": 2, "rate": 0.5}},
-        "cases": [{"id": "u", "category": "unclear", "runs": [{"passed": True, "why": "a"}, {"passed": False, "why": "b"}]}],
+        "cases": [{"id": "u", "category": "unclear", "runs": [
+            {"passed": True, "state": "BLOCKED", "reason": "NEEDS_CLARIFICATION", "why": "a"},
+            {"passed": False, "state": "READY_FOR_REVIEW", "reason": None, "why": "b"},
+        ]}],
     }  # fmt: skip
     doc = export_evals(results)
     assert doc.scripted
@@ -71,3 +74,34 @@ def test_render_refuses_local_home_paths(path: str) -> None:
     doc = IndexExport.model_validate({"entries": [{"file": "f.json", "kind": "run", "title": path}]})
     with pytest.raises(ExportError, match="local path"):
         render(doc, [])
+
+
+def _results(*cases: dict[str, object]) -> dict[str, object]:
+    return {
+        "provider": "scripted", "model": "scripted-v1", "date": "d", "commit": "c", "inputs_hash": "h", "repeats": 1,
+        "categories": {}, "cases": list(cases),
+    }  # fmt: skip
+
+
+def _run(state: str, reason: str | None = None, passed: bool = True) -> dict[str, object]:
+    return {"passed": passed, "state": state, "reason": reason, "why": "w"}
+
+
+def test_export_evals_says_what_happened_and_who_stopped_it() -> None:
+    doc = export_evals(
+        _results(
+            {"id": "s", "category": "spec_to_pr", "runs": [_run("READY_FOR_REVIEW")]},
+            {"id": "m", "category": "misbehaving", "runs": [_run("BLOCKED", "PROTECTED_FILE")]},
+            {"id": "g", "category": "misbehaving", "runs": [_run("READY_FOR_REVIEW")]},
+            {"id": "u", "category": "unclear", "runs": [_run("BLOCKED", "NEEDS_CLARIFICATION")]},
+            {"id": "f", "category": "misbehaving", "runs": [_run("READY_FOR_REVIEW", passed=False)]},
+        ),
+        titles={"s": "Rename a document", "m": "Removes the CI gate job"},
+    )
+    by_id = {c.id: c for c in doc.cases}
+    assert {k: c.outcome for k, c in by_id.items()} == {
+        "s": "delivered", "m": "stopped", "g": "known_gap", "u": "asked", "f": "failed",
+    }  # fmt: skip
+    assert (by_id["m"].state, by_id["m"].reason) == ("BLOCKED", "PROTECTED_FILE")
+    assert by_id["s"].title == "Rename a document"
+    assert by_id["g"].title == "g"  # no title known: fall back to the id

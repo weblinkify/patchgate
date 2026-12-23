@@ -224,9 +224,16 @@ def export_run_cmd(
 def export_evals_cmd(
     out: Annotated[Path, typer.Option(help="JSON file to write.")],
     results: Annotated[Path, typer.Option(help="Eval results file.")] = Path("evals/results.json"),
+    dataset: Annotated[Path, typer.Option(help="Eval dataset, for case titles.")] = Path("evals/dataset.jsonl"),
 ) -> None:
     """Export eval results."""
-    _write_export(export_evals(json.loads(results.read_text())), out)
+    titles: dict[str, str] = {}
+    if dataset.is_file():
+        for line in dataset.read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                titles[row["id"]] = row.get("title", row["id"])
+    _write_export(export_evals(json.loads(results.read_text()), titles), out)
 
 
 @export_app.command("index")

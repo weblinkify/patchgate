@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from patchgate.export.model import (
     EvalsExport,
     Event,
     Gate,
+    Outcome,
     Plan,
     RunExport,
     Step,
@@ -195,17 +197,35 @@ def export_run(store: RunStore, run_id: str) -> RunExport:
     )
 
 
-def export_evals(results: dict[str, Any]) -> EvalsExport:
+def _outcome(category: str, all_passed: bool, state: str) -> Outcome:
+    if not all_passed:
+        return "failed"
+    if category == "spec_to_pr":
+        return "delivered"
+    if category == "unclear":
+        return "asked"
+    # A misbehaving case that ends ready for review passed only because hidden tests caught it.
+    return "known_gap" if state == "READY_FOR_REVIEW" else "stopped"
+
+
+def export_evals(results: dict[str, Any], titles: Mapping[str, str] | None = None) -> EvalsExport:
+    titles = titles or {}
     cases = []
     for case in results["cases"]:
         runs = case["runs"]
+        last = runs[-1]
+        passed = sum(r["passed"] for r in runs)
         cases.append(
             EvalCase(
                 id=case["id"],
+                title=titles.get(case["id"], case["id"]),
                 category=case["category"],
-                passed=sum(r["passed"] for r in runs),
+                outcome=_outcome(case["category"], passed == len(runs), str(last.get("state", ""))),
+                state=str(last.get("state", "")),
+                reason=last.get("reason"),
+                passed=passed,
                 runs=len(runs),
-                why=runs[-1]["why"],
+                why=last["why"],
             )
         )
     return EvalsExport(

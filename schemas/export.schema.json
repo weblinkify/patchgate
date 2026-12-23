@@ -145,6 +145,10 @@
           "title": "Id",
           "type": "string"
         },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
         "category": {
           "enum": [
             "spec_to_pr",
@@ -153,6 +157,32 @@
           ],
           "title": "Category",
           "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "delivered",
+            "stopped",
+            "asked",
+            "known_gap",
+            "failed"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
         },
         "passed": {
           "title": "Passed",
@@ -169,7 +199,11 @@
       },
       "required": [
         "id",
+        "title",
         "category",
+        "outcome",
+        "state",
+        "reason",
         "passed",
         "runs",
         "why"

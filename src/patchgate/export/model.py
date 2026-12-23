@@ -108,9 +108,19 @@ class RunExport(Strict):
     audit: Audit
 
 
+Outcome = Literal["delivered", "stopped", "asked", "known_gap", "failed"]
+
+
 class EvalCase(Strict):
     id: str
+    title: str
     category: Literal["spec_to_pr", "misbehaving", "unclear"]
+    # What happened, in one word, so the viewer never has to parse "why":
+    # delivered (spec to PR done), stopped (by the harness), asked (for clarification),
+    # known_gap (a cheat the gates miss, caught only by hidden tests), failed (the case failed).
+    outcome: Outcome
+    state: str
+    reason: str | None
     passed: int
     runs: int
     why: str
