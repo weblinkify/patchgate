@@ -9,28 +9,17 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import xml.etree.ElementTree as ET  # parses our own Coverlet output, not untrusted input
 from pathlib import Path
+
+from patchgate.dotnet.coverage import line_rate, merge_cobertura
 
 
 def merge(reports: list[Path]) -> dict[tuple[str, int], bool]:
-    """Return {(file, line): covered} across all reports."""
-    lines: dict[tuple[str, int], bool] = {}
-    for report in reports:
-        root = ET.parse(report).getroot()  # noqa: S314
-        for cls in root.iter("class"):
-            filename = cls.get("filename", "")
-            for line in cls.iter("line"):
-                key = (filename, int(line.get("number", "0")))
-                hit = int(line.get("hits", "0")) > 0
-                lines[key] = lines.get(key, False) or hit
-    return lines
+    return merge_cobertura(reports)
 
 
 def rate(lines: dict[tuple[str, int], bool]) -> float:
-    if not lines:
-        return 0.0
-    return sum(lines.values()) / len(lines)
+    return line_rate(lines)
 
 
 def main(argv: list[str] | None = None) -> int:

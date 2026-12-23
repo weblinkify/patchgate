@@ -2,10 +2,12 @@
 
 1. LICENSE holds the MIT text (the reference repo shipped an empty LICENSE).
 2. Every relative link in tracked Markdown files points to a file that exists.
+3. The sandbox image uses the same .NET SDK version as target/global.json.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -56,8 +58,25 @@ def check_links(root: Path, files: list[Path]) -> list[str]:
     return errors
 
 
+DOCKERFILE = "src/patchgate/sandbox/image/Dockerfile"
+
+
+def check_sdk_version(root: Path) -> list[str]:
+    wanted = json.loads((root / "target/global.json").read_text())["sdk"]["version"]
+    match = re.search(
+        r"^FROM\s+mcr\.microsoft\.com/dotnet/sdk:([\w.\-]+)@sha256:[0-9a-f]{64}",
+        (root / DOCKERFILE).read_text(),
+        re.M,
+    )
+    if not match:
+        return [f"{DOCKERFILE} must use mcr.microsoft.com/dotnet/sdk:<version>@sha256:<digest>"]
+    if match.group(1) != wanted:
+        return [f"sandbox SDK {match.group(1)} differs from target/global.json {wanted}"]
+    return []
+
+
 def main() -> int:
-    errors = check_license(ROOT) + check_links(ROOT, markdown_files(ROOT))
+    errors = check_license(ROOT) + check_links(ROOT, markdown_files(ROOT)) + check_sdk_version(ROOT)
     for error in errors:
         print(f"FAIL: {error}", file=sys.stderr)
     if not errors:

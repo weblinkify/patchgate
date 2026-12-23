@@ -1,0 +1,25 @@
+# PatchGate sandbox image: the .NET SDK pinned to the version in target/global.json, plus every
+# NuGet package the target needs, so restore works with --network none.
+# `make docs-check` fails if this SDK version and target/global.json differ.
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1 \
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+    DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+
+# Restore the target once, with network, at build time. The packages folder doubles as the
+# offline feed (-p:RestoreSources) and the read-only fallback folder at run time.
+WORKDIR /seed
+COPY target/global.json target/nuget.config target/Directory.Build.props target/Directory.Packages.props target/DocumentVault.slnx ./
+COPY target/src/DocumentVault/DocumentVault.csproj target/src/DocumentVault/packages.lock.json src/DocumentVault/
+COPY target/tests/DocumentVault.UnitTests/DocumentVault.UnitTests.csproj target/tests/DocumentVault.UnitTests/packages.lock.json tests/DocumentVault.UnitTests/
+COPY target/tests/DocumentVault.IntegrationTests/DocumentVault.IntegrationTests.csproj target/tests/DocumentVault.IntegrationTests/packages.lock.json tests/DocumentVault.IntegrationTests/
+RUN NUGET_PACKAGES=/opt/nuget/packages dotnet restore DocumentVault.slnx --locked-mode \
+    && chmod -R a+rX /opt/nuget \
+    && rm -rf /seed /root/.nuget /tmp/*
+
+RUN useradd --uid 10001 --user-group --no-create-home --home-dir /home/sandbox sandbox
+
+USER 10001:10001
+WORKDIR /work

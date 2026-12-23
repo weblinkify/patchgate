@@ -29,13 +29,14 @@ src = ["src", "tests", "evals", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PT", "C4", "PTH", "TID", "ARG"]
-ignore = ["PLR2004", "PLR0913", "S603", "S607"]
+ignore = ["PLR2004", "PLR0913", "PLR0911", "S603", "S607"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["patchgate", "scripts", "evals", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "S108", "PLR0915", "ARG001", "ARG002"]
+"src/patchgate/tools/**" = ["ARG002"]
+"tests/**" = ["E501", "S101", "S105", "S106", "S108", "PLR0915", "ARG001", "ARG002"]
 "evals/**" = ["S101"]
 
 [tool.mypy]
@@ -69,6 +70,20 @@ root_package = "patchgate"
 name = "domain is pure: it imports nothing else from patchgate"
 type = "forbidden"
 source_modules = ["patchgate.domain"]
+forbidden_modules = [
+  "patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet", "patchgate.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "policy decides, it does not act: no sandbox, tools or CLI"
+type = "forbidden"
+source_modules = ["patchgate.policy"]
+forbidden_modules = ["patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.cli"]
+
+[[tool.importlinter.contracts]]
+name = "nothing imports the CLI (it is the composition root)"
+type = "forbidden"
+source_modules = ["patchgate.policy", "patchgate.sandbox", "patchgate.tools", "patchgate.audit", "patchgate.dotnet"]
 forbidden_modules = ["patchgate.cli"]
 
 [dependency-groups]

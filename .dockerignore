@@ -1,0 +1,11 @@
+# The sandbox image only needs target/ project files; keep the build context small and secret-free.
+*
+!target/global.json
+!target/nuget.config
+!target/Directory.Build.props
+!target/Directory.Packages.props
+!target/DocumentVault.slnx
+!target/src/DocumentVault/DocumentVault.csproj
+!target/src/DocumentVault/packages.lock.json
+!target/tests/*/*.csproj
+!target/tests/*/packages.lock.json

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -64,3 +65,28 @@ def test_coverage_summary_reads_both_languages(tmp_path: Path) -> None:
     text = coverage_summary.summary(tmp_path)
     assert "| Python | 91.2% | 85% |" in text
     assert "| .NET | 88.0% | 85% |" in text
+
+
+def _sdk_repo(tmp_path: Path, global_version: str, from_line: str) -> Path:
+    (tmp_path / "target").mkdir()
+    (tmp_path / "target/global.json").write_text(json.dumps({"sdk": {"version": global_version}}))
+    docker = tmp_path / check_docs.DOCKERFILE
+    docker.parent.mkdir(parents=True)
+    docker.write_text(from_line + "\n")
+    return tmp_path
+
+
+def test_sdk_versions_match_in_repo() -> None:
+    assert check_docs.check_sdk_version(check_docs.ROOT) == []
+
+
+def test_sdk_version_drift_is_reported(tmp_path: Path) -> None:
+    repo = _sdk_repo(tmp_path, "10.0.500", "FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:" + "a" * 64)
+    assert check_docs.check_sdk_version(repo) == [
+        "sandbox SDK 10.0.405 differs from target/global.json 10.0.500"
+    ]
+
+
+def test_unpinned_sdk_image_is_reported(tmp_path: Path) -> None:
+    repo = _sdk_repo(tmp_path, "10.0.405", "FROM mcr.microsoft.com/dotnet/sdk:10.0")
+    assert "must use" in check_docs.check_sdk_version(repo)[0]
