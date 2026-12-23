@@ -54,7 +54,9 @@ def redact(text: str, known: Iterable[str] = ()) -> str:
     cursor = 0
     for finding in findings:
         if finding.start < cursor:
-            continue  # overlaps one already redacted
+            # Overlaps the span just redacted: widen that span, or the rest of this finding leaks.
+            cursor = max(cursor, finding.end)
+            continue
         out.append(text[cursor : finding.start])
         out.append(REDACTED)
         cursor = finding.end

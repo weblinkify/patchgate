@@ -1,8 +1,10 @@
 """Secrets are scanned in model input, diffs and logs, and redacted before anything is stored."""
 
 import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
 
-from patchgate.policy.secrets import redact, scan
+from patchgate.policy.secrets import REDACTED, redact, scan
 
 FAKE_ANTHROPIC = "sk-ant-api03-" + "A" * 40
 FAKE_GITHUB = "ghp_" + "b" * 36
@@ -46,3 +48,24 @@ def test_redact_replaces_every_finding() -> None:
 
 def test_redact_known_value() -> None:
     assert redact("x my-known-secret-value y", known=["my-known-secret-value"]) == "x [REDACTED] y"
+
+
+_secret = st.text(alphabet=st.characters(min_codepoint=33, max_codepoint=126), min_size=8, max_size=40)
+
+
+@given(before=st.text(max_size=200), secret=_secret, after=st.text(max_size=200))
+def test_known_secret_never_survives_redaction(before: str, secret: str, after: str) -> None:
+    assume(secret not in REDACTED)  # a "secret" that is part of the marker itself cannot be told apart
+    text = before + secret + after
+    assert secret not in redact(text, [secret])
+    assert scan(text, [secret])
+
+
+def test_overlapping_findings_do_not_leak_the_tail_of_a_secret() -> None:
+    # The pattern match stops at the quote, inside the known value. Skipping the known value
+    # because it overlaps used to leave "'SECRET-TAIL-123" in the output.
+    known = "xyz'SECRET-TAIL-123"
+    text = "password=aaaaaaaaaaaa" + known + " end"
+    out = redact(text, [known])
+    assert "SECRET-TAIL" not in out
+    assert out.endswith(" end")
