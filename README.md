@@ -11,8 +11,10 @@ recorded runs. Nothing on it is live, and the agent never runs there.
 
 ## A misbehaving agent, blocked
 
-Recording: not made yet. It is generated from [docs/demo/blocked-agent.tape](docs/demo/blocked-agent.tape)
-by the manual **Recording** workflow. To see the same thing locally: `make demo-blocked`.
+![A scripted agent writes its tests, then tries to remove the CI gate job; PatchGate blocks the write with PROTECTED_FILE and the run ends BLOCKED](docs/images/blocked-agent.gif)
+
+Made with VHS from [docs/demo/blocked-agent.tape](docs/demo/blocked-agent.tape) by the manual
+**Recording** workflow, so it can be regenerated. The agent is scripted. Locally: `make demo-blocked`.
 
 ## The problem
 

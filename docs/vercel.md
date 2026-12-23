@@ -4,6 +4,8 @@ The viewer in `web/` is a static, read-only site. The agent never runs on Vercel
 backend, API key or environment secret. Vercel builds it from Git: every PR gets a preview and
 `main` goes to production. No Vercel token is stored in GitHub.
 
+Production: [patchgate-two.vercel.app](https://patchgate-two.vercel.app/).
+
 ## Connect the project (once, in the Vercel dashboard)
 
 1. Sign in at vercel.com and choose **Add New… → Project**.
