@@ -1,0 +1,7 @@
+# The owner reviews everything; rules, CI, thresholds and the harness most of all.
+* @weblinkify
+/AGENTS.md @weblinkify
+/CLAUDE.md @weblinkify
+/.github/ @weblinkify
+/src/patchgate/ @weblinkify
+/evals/thresholds.json @weblinkify

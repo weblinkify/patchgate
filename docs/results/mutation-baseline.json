@@ -1,0 +1,15 @@
+{
+  "tool": "Stryker.NET 5.2.0",
+  "target": "target/src/DocumentVault",
+  "date": "2026-12-23",
+  "first_measured": true,
+  "score": 77.78,
+  "killed": 140,
+  "survived": 37,
+  "timeout": 0,
+  "no_coverage": 3,
+  "compile_error": 28,
+  "ignored": 33,
+  "minimum": 77,
+  "note": "First measured score. The minimum in target/stryker-config.json is this score rounded down; it may go up, never down."
+}
