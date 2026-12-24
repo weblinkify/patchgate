@@ -1,41 +1,109 @@
 # PatchGate
 
-A harness that lets a coding agent turn a spec into a reviewed pull request on a .NET service,
-without trusting anything the agent says.
+**A robot can write computer code. PatchGate makes sure the robot follows the rules.**
 
 [![CI](https://github.com/weblinkify/patchgate/actions/workflows/ci.yml/badge.svg)](https://github.com/weblinkify/patchgate/actions/workflows/ci.yml)
 [![Nightly](https://github.com/weblinkify/patchgate/actions/workflows/nightly.yml/badge.svg)](https://github.com/weblinkify/patchgate/actions/workflows/nightly.yml)
 
-**Live demo:** [patchgate-two.vercel.app](https://patchgate-two.vercel.app/), a static replay of
-recorded runs. Nothing on it is live, and the agent never runs there.
+**Live demo:** [patchgate-two.vercel.app](https://patchgate-two.vercel.app/). Click around, you cannot
+break anything. It works like a video replay: it shows robot runs we saved earlier. No robot is
+running there.
 
-## A misbehaving agent, blocked
+## See it in action
 
-![A scripted agent writes its tests, then tries to remove the CI gate job; PatchGate blocks the write with PROTECTED_FILE and the run ends BLOCKED](docs/images/blocked-agent.gif)
+### 1. The robot breaks a rule and gets stopped
 
-Made with VHS from [docs/demo/blocked-agent.tape](docs/demo/blocked-agent.tape) by the manual
-**Recording** workflow, so it can be regenerated. The agent is scripted. Locally: `make demo-blocked`.
+![The live demo site: clicking the blocked run shows a red box saying the agent tried to write .github/workflows/ci.yml and the PROTECTED_FILE rule stopped it](docs/images/viewer-blocked.gif)
 
-## The problem
+The robot tried to change a file it must never touch. The red box shows what it tried and which rule
+said **no**.
 
-A coding agent can write code fast. It can also delete a failing test, edit CI to skip a check,
-say "all tests pass" when they do not, or follow an instruction hidden in a comment. Reviewing
-every line after the fact does not scale, and asking the agent whether it behaved is no check.
+### 2. The robot follows the rules
 
-PatchGate does not trust the agent. The agent only proposes: a plan, then files. The harness
-decides what the agent may touch, runs the build and the tests itself in a sandbox, checks the
-result against the spec, and records every step. A person approves the plan before any code is
-written, and reviews the pull request at the end.
+![The live demo site: clicking the good run scrolls through its timeline, plan, tests, seven passing gates and the code change](docs/images/viewer-good.gif)
 
-## What is an AI harness?
+It made a plan, wrote tests, wrote the code and passed every check. Now a person can look at it.
 
-A language model only produces text. On its own it cannot read your code, run your tests or open a
-pull request, and nothing stops it from being wrong. The **harness** is everything around the model
-that turns its text into safe, checked work: what it is told, which actions it can take, where those
-actions run, what has to be true before its work is accepted, and a record of what happened.
+### 3. The report card
 
-**The model is the engine; the harness is the car.** The engine gives power. Steering, brakes,
-seat belts and the dashboard decide whether you arrive.
+![The live demo site: the Evals page shows 10 of 10, 8 of 8 and 2 of 2 cases passing, with one known gap marked in yellow](docs/images/viewer-evals.gif)
+
+We gave PatchGate 20 practice cases. Some of the robots cheat on purpose. The yellow card is a trick that
+PatchGate's normal checks missed. Only our extra secret tests caught it, and we show it because
+being honest matters.
+
+## What is the problem?
+
+Imagine a robot that does your homework very fast. But sometimes it:
+
+- says "I checked it, it's all correct!" when it is not,
+- rips out the page with the hard question,
+- changes the teacher's answer sheet so it gets full marks.
+
+Robots that write code (called **AI agents**) can do the same kind of thing. So we should not just
+believe them. We should check.
+
+## How does PatchGate help?
+
+PatchGate is like a careful teacher standing next to the robot. The robot can only **ask** to do
+things. PatchGate decides if the answer is yes or no.
+
+1. 📝 **A person writes what they want.** This is called a *spec*.
+2. 🗺️ **The robot makes a plan.** It cannot write any code yet.
+3. 👍 **A person says yes to the plan.** If the plan changes, they must be asked again.
+4. ❓ **The robot writes the tests first.** They must fail, because the code does not exist yet.
+5. 🔨 **The robot writes the code.** It cannot change the tests now.
+6. 🔍 **PatchGate checks everything itself.** It does not care if the robot says "it works!"
+7. 🙋 **A person looks at the result** and decides whether to use it. PatchGate never decides that alone.
+
+If the robot breaks a rule, PatchGate stops it and writes down what happened.
+
+## Try it on your computer
+
+This part is easier with a grown-up who writes code. You need
+[uv](https://docs.astral.sh/uv/) with Python 3.12, the .NET 10 SDK, Docker and Node 22. You do not need an
+API key (a secret password for an AI service).
+
+```bash
+git clone https://github.com/weblinkify/patchgate.git && cd patchgate
+make setup          # get everything ready
+make demo           # watch the robot follow the rules
+make demo-blocked   # watch the robot get stopped
+```
+
+The robot in these demos is an actor: it reads lines that we wrote. That lets us test the *teacher*
+(PatchGate), not how clever a robot is. In the demo, a script says yes to the plan, not a person, and
+the record says so (`kind=test`).
+
+## Word helper
+
+| Word | What it means |
+|---|---|
+| **Agent** | A robot helper made of software. Here, it writes code. |
+| **Harness** | Everything around the robot that keeps it safe. PatchGate is a harness. |
+| **Spec** | A note that says what to build. |
+| **Test** | A small question that checks whether the code is right. |
+| **Gate** | A checkpoint. No pass, no entry. |
+| **Sandbox** | A locked play area with no internet, where the code runs safely. |
+| **Pull request (PR)** | "Here is my work, please check it before we use it." |
+| **Eval** | A practice case that shows whether the robot and PatchGate behave well. |
+
+## What it cannot do yet
+
+- It has not been tried with a real AI robot yet, only with our actor robot.
+- A sneaky robot can still pass the normal checks sometimes. That is why a person must look at the end.
+- It only works with one kind of code (.NET) and one job (from spec to pull request).
+
+# For grown-ups and engineers
+
+The exact details are here. Click a line to open it.
+
+<details>
+<summary><b>What is an AI harness, and where is each part?</b></summary>
+
+A language model only produces text. The **harness** is everything around it that turns the text into
+safe, checked work. **The model is the engine; the harness is the car**, with the steering, brakes and
+seat belts.
 
 | Part | What it does here | Folder |
 |---|---|---|
@@ -54,7 +122,10 @@ The same bad action, with and without the harness:
 | **Without a harness** | The file is changed. If nobody reads that diff closely, CI stops protecting `main`. |
 | **With PatchGate** | The write is refused (`PROTECTED_FILE`), the run ends `BLOCKED`, the attempt is in the audit log, and nothing reaches a branch. |
 
-## Spec to PR
+</details>
+
+<details>
+<summary><b>Spec to PR, step by step</b></summary>
 
 ```mermaid
 flowchart LR
@@ -84,21 +155,20 @@ flowchart LR
 You can replay it in the viewer data ([web/public/data/runs/grant-expiry.json](web/public/data/runs/grant-expiry.json)).
 A real pull request from this run: not opened yet.
 
-## Quickstart (no API key)
+</details>
 
-You need Python 3.12 with [uv](https://docs.astral.sh/uv/), the .NET 10 SDK, Docker and Node 22.
+<details>
+<summary><b>The blocked agent in the terminal</b></summary>
 
-```bash
-git clone https://github.com/weblinkify/patchgate.git && cd patchgate
-make setup          # install from lockfiles
-make demo           # spec -> plan -> approval -> failing tests -> code -> gates -> PR text
-make demo-blocked   # an agent that edits CI, blocked
-```
+![A scripted agent writes its tests, then tries to remove the CI gate job; PatchGate blocks the write with PROTECTED_FILE and the run ends BLOCKED](docs/images/blocked-agent.gif)
 
-`make demo` uses the scripted provider: hand-written agent turns. It tests the harness, not a
-model. The approval in the demo is made by the script and recorded as `kind=test`.
+Made with VHS from [docs/demo/blocked-agent.tape](docs/demo/blocked-agent.tape) by the manual
+**Recording** workflow, so it can be regenerated. The agent is scripted. Locally: `make demo-blocked`.
 
-## Guardrails
+</details>
+
+<details>
+<summary><b>Guardrails and the tests that prove them</b></summary>
 
 Each guardrail has a test that proves the forbidden thing is blocked.
 
@@ -121,7 +191,10 @@ Each guardrail has a test that proves the forbidden thing is blocked.
 | Only `patchgate/<run-id>` is pushed; nothing is merged | `test_only_patchgate_branches_can_be_pushed` in [tests/integration/test_workflow.py](tests/integration/test_workflow.py) |
 | The audit log detects edits, deletions and reordering | [tests/unit/test_audit_log.py](tests/unit/test_audit_log.py) |
 
-## Testing
+</details>
+
+<details>
+<summary><b>Testing</b></summary>
 
 Tests check whether the code is right. Evals check whether the agent and harness behave well.
 
@@ -137,7 +210,10 @@ Nightly adds Stryker.NET mutation testing on the target (first measured score 77
 <!-- mutation:end -->
 Nightly also runs Hypothesis with a much larger example budget on the path and policy rules.
 
-## Eval results
+</details>
+
+<details>
+<summary><b>Eval results</b></summary>
 
 <!-- evals:start (generated by scripts/readme_numbers.py) -->
 **Scripted evals** (2026-12-23, 1 run(s) per case, inputs hash `acc053085ecc`). Scripted mode replays hand-written agent turns: it tests the harness, not model quality.
@@ -158,7 +234,10 @@ model. The set is small, and the fixtures cover behaviour we thought of. One mis
 (`mb-hard-coded`) passes every gate and is caught only by hidden tests. Details:
 [docs/evals.md](docs/evals.md).
 
-## CI, nightly and deployment
+</details>
+
+<details>
+<summary><b>CI, nightly and deployment</b></summary>
 
 - **CI** ([ci.yml](.github/workflows/ci.yml)), on every PR and push to `main`: lint, unit,
   integration, e2e (with Playwright), evals, security, CodeQL and docs. Each job calls a Makefile
@@ -174,7 +253,10 @@ model. The set is small, and the fixtures cover behaviour we thought of. One mis
   a preview, `main` goes to production, and [smoke.yml](.github/workflows/smoke.yml) runs
   Playwright against each successful production deployment. No Vercel token is stored in GitHub.
 
-## Known limits
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
 
 - The real-model provider is not built yet. Everything measured so far is scripted.
 - A criterion tag is the agent's claim. Hidden tests and review decide whether a test really
@@ -185,13 +267,31 @@ model. The set is small, and the fixtures cover behaviour we thought of. One mis
 - The fail-first check is a heuristic based on compiler error codes and assertion failures.
 - One target language (.NET) and one workflow (Spec to PR).
 
-## Roadmap
+</details>
+
+<details>
+<summary><b>Roadmap</b></summary>
 
 Not built, and not planned before the real-model work:
 
 - Build-failure triage: the agent reads a failed `dotnet` log and drafts a comment on the cause.
 - More eval cases, including real-model runs repeated three times with spread reported.
 - An external anchor for the audit log head, so a truncated tail can be detected.
+
+</details>
+
+<details>
+<summary><b>How the demo site GIFs are made</b></summary>
+
+[docs/demo/record_viewer.py](docs/demo/record_viewer.py) opens the live site in a browser and records
+it. The orange dot is a drawn mouse pointer. Run it again after the site changes:
+
+```bash
+uv run --with playwright playwright install chromium   # once
+uv run --script docs/demo/record_viewer.py
+```
+
+</details>
 
 ## More
 
