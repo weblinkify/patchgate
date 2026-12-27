@@ -43,11 +43,11 @@ function Card({ id, selected, item, edge, result }: { id: string; selected: bool
       <p className="mt-1 max-w-prose">{item.rule}</p>
       <dl className={`mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr] ${MUTED}`}>
         <dt className="font-medium">Why</dt>
-        <dd>{item.why}</dd>
+        <dd className="max-w-prose">{item.why}</dd>
         {result && (
           <>
             <dt className="font-medium">{result[0]}</dt>
-            <dd>{result[1]}</dd>
+            <dd className="max-w-prose">{result[1]}</dd>
           </>
         )}
         {"code" in item && (
@@ -71,7 +71,7 @@ export function RulesPage({ id }: { id: string | null }) {
   useEffect(() => {
     if (!ready || !id) return;
     const card = document.getElementById(`rule-${id}`);
-    card?.scrollIntoView({ block: "center" });
+    card?.scrollIntoView({ block: "start" });
     card?.focus({ preventScroll: true });
   }, [id, ready]);
 
@@ -113,7 +113,7 @@ export function RulesPage({ id }: { id: string | null }) {
         return (
           <section key={group.name} aria-labelledby={`group-${String(i)}`} className="mt-8">
             <h2 id={`group-${String(i)}`} className="text-lg font-medium">{group.name}</h2>
-            {group.note && <p className={`mt-1 text-sm ${MUTED}`}>{group.note}</p>}
+            {group.note && <p className={`mt-1 max-w-prose text-sm ${MUTED}`}>{group.note}</p>}
             <ul className="mt-3 space-y-3">
               {items.map((r) => (
                 <Card key={r.code} id={r.code} selected={r.code === id} item={r} edge={EDGE[r.effect]} result={["When it is broken", r.on_break]} />
@@ -125,7 +125,7 @@ export function RulesPage({ id }: { id: string | null }) {
       {foundAlways.length > 0 && (
         <section aria-labelledby="always-on" className="mt-8">
           <h2 id="always-on" className="text-lg font-medium">Always on</h2>
-          <p className={`mt-1 text-sm ${MUTED}`}>These protections hold in every run. They have no code name, because no run ends because of them.</p>
+          <p className={`mt-1 max-w-prose text-sm ${MUTED}`}>These protections hold in every run. They have no code name, because no run ends because of them.</p>
           <ul className="mt-3 space-y-3">
             {foundAlways.map((a) => (
               <Card key={a.id} id={a.id} selected={a.id === id} item={a} edge="border-l-emerald-600 dark:border-l-emerald-500" result={a.limit ? ["Known limit", a.limit] : null} />
