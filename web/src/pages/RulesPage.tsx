@@ -4,9 +4,9 @@ import { useData } from "../components/useData";
 import { REPO_URL, type AlwaysOn, type CodeRef, type Effect, type Rule } from "../types";
 
 const EDGE: Record<Effect, string> = {
-  blocked: "border-l-red-500",
-  failed: "border-l-amber-500",
-  continues: "border-l-sky-500",
+  blocked: "border-l-red-500 dark:border-l-red-500",
+  failed: "border-l-amber-500 dark:border-l-amber-500",
+  continues: "border-l-sky-500 dark:border-l-sky-500",
 };
 const MUTED = "text-slate-700 dark:text-slate-300";
 
@@ -128,7 +128,7 @@ export function RulesPage({ id }: { id: string | null }) {
           <p className={`mt-1 text-sm ${MUTED}`}>These protections hold in every run. They have no code name, because no run ends because of them.</p>
           <ul className="mt-3 space-y-3">
             {foundAlways.map((a) => (
-              <Card key={a.id} id={a.id} selected={a.id === id} item={a} edge="border-l-emerald-600" result={a.limit ? ["Known limit", a.limit] : null} />
+              <Card key={a.id} id={a.id} selected={a.id === id} item={a} edge="border-l-emerald-600 dark:border-l-emerald-500" result={a.limit ? ["Known limit", a.limit] : null} />
             ))}
           </ul>
         </section>
