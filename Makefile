@@ -16,7 +16,7 @@ PY_COV_MIN := 85
 NET_COV_MIN := 85
 
 .DEFAULT_GOAL := help
-.PHONY: setup-core setup-web lint-web test-viewer readme-numbers mutation property-nightly evals-repeat security security-image sandbox-image test-e2e demo demo-blocked evals evals-record evals-check help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
+.PHONY: rules setup-core setup-web lint-web test-viewer readme-numbers mutation property-nightly evals-repeat security security-image sandbox-image test-e2e demo demo-blocked evals evals-record evals-check help setup fmt lint lint-python lint-dotnet test-unit test-integration check docs-check clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -115,15 +115,20 @@ security-image: sandbox-image ## Trivy scan of the sandbox image (HIGH and CRITI
 readme-numbers: ## Regenerate the eval numbers in README.md from evals/results.json
 	$(UV) run python scripts/readme_numbers.py --write
 
+rules: ## Regenerate RULES.md and the viewer's rules from the rulebook in src/patchgate/export/rules.py
+	$(UV) run python scripts/rules_doc.py --write
+	$(UV) run patchgate export rules
+
 lint-web: ## Viewer typecheck, ESLint, and data files checked against the shared schema
 	cd web && npm run typecheck && npm run lint && npm run validate:data
 
 test-viewer: ## Playwright on the built viewer: axe (light and dark), CSP, keyboard, mobile
 	cd web && npm run test:e2e
 
-docs-check: ## LICENSE is MIT, Markdown links resolve, sandbox SDK matches global.json, README numbers match results
+docs-check: ## LICENSE is MIT, Markdown links resolve, sandbox SDK matches global.json, README numbers match results, RULES.md is up to date
 	$(UV) run python scripts/check_docs.py
 	$(UV) run python scripts/readme_numbers.py --check
+	$(UV) run python scripts/rules_doc.py --check
 
 check: lint test-unit test-integration test-e2e test-viewer evals-check evals docs-check ## Everything a PR needs, locally
 
