@@ -52,6 +52,9 @@ class Recorder:
 
     def click(self, target: Locator) -> None:
         box = target.bounding_box()
+        if box is not None and box["y"] + box["height"] > VIEWPORT[1]:
+            self.scroll_to(target, 1200)
+            box = target.bounding_box()
         if box is None:
             raise RuntimeError(f"not visible: {target}")
         x0, y0 = self.mouse
@@ -65,7 +68,7 @@ class Recorder:
 
     def scroll_to(self, target: Locator, hold: int) -> None:
         start = self.page.evaluate("window.scrollY")
-        top = target.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 24")
+        top = target.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 72")
         limit = self.page.evaluate("document.documentElement.scrollHeight - window.innerHeight")
         end = max(0, min(top, limit))
         for i in range(1, 11):
