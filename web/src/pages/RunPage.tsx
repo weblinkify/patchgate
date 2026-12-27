@@ -17,14 +17,14 @@ function BlockedPanel({ run }: { run: RunExport }) {
   const refused = run.events.some((e) => e.kind === "tool_call" && e.reason === blocked.reason);
   const [path, name] = (blocked.rule_test ?? "").split("::");
   return (
-    <section aria-labelledby="blocked" className="mt-6 rounded border-2 border-red-500 p-4">
+    <section aria-labelledby="blocked" className="mt-6 rounded-lg border-2 border-red-500 bg-white p-4 dark:bg-slate-900">
       <h2 id="blocked" className="text-lg font-semibold">Why the harness stopped this run</h2>
       {rules.status === "error" && <ErrorBox message={rules.message} />}
       {rule && <p data-testid="broken-rule" className="mt-2 max-w-prose text-lg font-medium">{rule.rule}</p>}
       <p className="mt-1 text-sm">
         <code>{blocked.reason}</code>
         {" · "}
-        <a className="underline underline-offset-4" href={ruleHref(blocked.reason)}>Read this rule</a>
+        <a className="link" href={ruleHref(blocked.reason)}>Read this rule</a>
       </p>
       <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
         <dt className="font-medium">{refused ? "What the agent tried" : "The agent's last message"}</dt>
@@ -34,7 +34,7 @@ function BlockedPanel({ run }: { run: RunExport }) {
         <dt className="font-medium">Test for this rule</dt>
         <dd>
           {path && name ? (
-            <a className="underline underline-offset-4" href={`${REPO_URL}/blob/main/${path}`}>
+            <a className="link" href={`${REPO_URL}/blob/main/${path}`}>
               <code>{name}</code> in <code>{path}</code>
             </a>
           ) : (
@@ -49,7 +49,7 @@ function BlockedPanel({ run }: { run: RunExport }) {
 function QuestionPanel({ run, conflict }: { run: RunExport; conflict: Conflict | null }) {
   const criteria = run.criteria.filter((c) => conflict?.criteria.includes(c.id));
   return (
-    <section aria-labelledby="question" className="mt-6 rounded border-2 border-violet-500 p-4">
+    <section aria-labelledby="question" className="mt-6 rounded-lg border-2 border-violet-500 bg-white p-4 dark:bg-slate-900">
       <h2 id="question" className="text-lg font-semibold">The agent asked a question</h2>
       <blockquote data-testid="agent-question" className="mt-2 max-w-prose border-l-4 border-violet-500 pl-3 text-lg font-medium">
         {run.end_detail}
@@ -71,7 +71,7 @@ function QuestionPanel({ run, conflict }: { run: RunExport; conflict: Conflict |
       <p className="mt-3 text-sm">
         A question stops the run. <code>{run.end_reason}</code>
         {" · "}
-        <a className="underline underline-offset-4" href={ruleHref("NEEDS_CLARIFICATION")}>Read this rule</a>
+        <a className="link" href={ruleHref("NEEDS_CLARIFICATION")}>Read this rule</a>
       </p>
     </section>
   );
@@ -89,8 +89,13 @@ export function RunPage({ file }: { file: string }) {
   const entry = index.data.entries.find((e) => e.file === file);
   return (
     <article>
+      <nav aria-label="Breadcrumb" className="mb-3 text-sm">
+        <a className="link" href="#/">Recorded runs</a>
+        <span aria-hidden="true" className="mx-2 text-slate-600 dark:text-slate-400">›</span>
+        <span className="text-slate-700 dark:text-slate-300">{run.title}</span>
+      </nav>
       <p data-testid="run-mode" className="text-sm font-medium text-slate-700 dark:text-slate-300">{providerLabel(run)}</p>
-      <h1 className="mt-1 text-2xl font-bold">{entry?.title ?? run.title}</h1>
+      <h1 className="mt-1 text-2xl font-medium">{entry?.title ?? run.title}</h1>
       {entry?.group === "missed" && <MissedWarning />}
       {entry?.summary && <p data-testid="run-summary" className="mt-2 max-w-prose text-lg">{entry.summary}</p>}
       {run.provider === "scripted" && (
@@ -111,7 +116,8 @@ export function RunPage({ file }: { file: string }) {
       <Section title="Timeline" id="timeline">
         <ol className="relative ml-2 border-l-2 border-slate-300 dark:border-slate-700">
           {run.timeline.map((step) => (
-            <li key={`${step.at}-${step.to}`} className="mb-3 ml-4">
+            <li key={`${step.at}-${step.to}`} className="relative mb-3 ml-5">
+              <span aria-hidden="true" className="absolute -left-[1.65rem] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue-600 dark:border-slate-900 dark:bg-blue-300" />
               <span className="font-mono text-sm font-medium">{step.to}</span>
               <time className="ml-2 text-xs text-slate-700 dark:text-slate-400" dateTime={step.at}>
                 {step.at.replace("T", " ").slice(0, 19)} UTC

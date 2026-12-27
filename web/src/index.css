@@ -1,7 +1,39 @@
 @import "tailwindcss";
 
+/* A cloud-console look: neutral greys, one blue for links and the selected page. The pages use the
+   standard slate and blue names, so both colour schemes change here and nowhere else.
+   Text greys (600 and up) keep at least 4.5:1 on white; tests/viewer.spec.ts checks it with axe. */
+@theme {
+  --color-slate-50: #f8f9fa;
+  --color-slate-100: #f1f3f4;
+  --color-slate-200: #e8eaed;
+  --color-slate-300: #dadce0;
+  --color-slate-400: #bdc1c6;
+  --color-slate-500: #80868b;
+  --color-slate-600: #5f6368;
+  --color-slate-700: #4d5156;
+  --color-slate-800: #3c4043;
+  --color-slate-900: #202124;
+  --color-slate-950: #17181b;
+  --color-blue-50: #e8f0fe;
+  --color-blue-100: #d2e3fc;
+  --color-blue-300: #8ab4f8;
+  --color-blue-400: #8ab4f8;
+  --color-blue-500: #4285f4;
+  --color-blue-600: #1a73e8;
+  --color-blue-700: #1967d2;
+  --color-blue-800: #185abc;
+  --color-blue-950: #1f2d45;
+  --shadow-card: 0 1px 2px 0 rgb(60 64 67 / 0.15), 0 1px 3px 1px rgb(60 64 67 / 0.08);
+}
+
 @layer base {
-  html { font-family: ui-sans-serif, system-ui, sans-serif; }
-  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  html { font-family: "Google Sans Text", Roboto, ui-sans-serif, system-ui, sans-serif; }
+  code, pre, kbd { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
   :focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900; }
+  .link { @apply text-blue-700 underline underline-offset-4 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-100; }
 }
