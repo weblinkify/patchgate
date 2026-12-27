@@ -4,6 +4,8 @@
    standard slate and blue names, so both colour schemes change here and nowhere else.
    Text greys (600 and up) keep at least 4.5:1 on white; tests/viewer.spec.ts checks it with axe. */
 @theme {
+  /* Height of the bar that stays at the top: the header from md up, the menu on phones. */
+  --spacing-bar: 3.5rem;
   --color-slate-50: #f8f9fa;
   --color-slate-100: #f1f3f4;
   --color-slate-200: #e8eaed;
@@ -28,7 +30,11 @@
 }
 
 @layer base {
-  html { font-family: "Google Sans Text", Roboto, ui-sans-serif, system-ui, sans-serif; }
+  html {
+    font-family: "Google Sans Text", Roboto, ui-sans-serif, system-ui, sans-serif;
+    /* Links and keyboard focus must not scroll their target behind the bar. */
+    scroll-padding-top: calc(var(--spacing-bar) + 1rem);
+  }
   code, pre, kbd { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
   :focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 2px; }
 }

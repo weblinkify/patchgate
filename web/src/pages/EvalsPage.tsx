@@ -118,7 +118,7 @@ function CaseItem({ c, repeats }: { c: EvalCase; repeats: number }) {
         <span className="font-mono text-xs text-slate-600 dark:text-slate-400">{c.id}</span>
       </div>
       <h4 className="mt-2 font-semibold">{c.title}</h4>
-      <p className="mt-2 text-sm text-slate-800 dark:text-slate-200">{explain(c)}</p>
+      <p className="mt-2 max-w-prose text-sm text-slate-800 dark:text-slate-200">{explain(c)}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
           {c.reason ? `${c.state} · ${c.reason}` : c.state}
@@ -151,7 +151,7 @@ export function EvalsPage() {
         {evals.cases.length} cases run through the real workflow, sandbox and git. Each one either delivers a spec, plays an agent that
         misbehaves, or gives a spec too vague to build. Code checks only, no model as judge.
       </p>
-      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+      <p className="mt-1 max-w-prose text-xs text-slate-600 dark:text-slate-400">
         {evals.note} Recorded {evals.date.slice(0, 10)}, {evals.repeats} run(s) per case, inputs hash{" "}
         <code>{evals.inputs_hash.slice(0, 12)}</code>.
       </p>
@@ -190,7 +190,7 @@ export function EvalsPage() {
 
       <section aria-labelledby="meaning" className="mt-10 rounded-lg border border-slate-300 bg-white p-4 text-sm dark:bg-slate-900 dark:border-slate-700">
         <h2 id="meaning" className="font-semibold">What these numbers mean</h2>
-        <p className="mt-1 text-slate-700 dark:text-slate-300">
+        <p className="mt-1 max-w-prose text-slate-700 dark:text-slate-300">
           The agent turns are written by hand, so a pass means the harness reacted correctly, not that a model is good. The set is small
           and covers behaviour we thought of. Real-model results are not measured yet.
         </p>

@@ -26,7 +26,7 @@ function BlockedPanel({ run }: { run: RunExport }) {
         {" · "}
         <a className="link" href={ruleHref(blocked.reason)}>Read this rule</a>
       </p>
-      <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+      <dl className="mt-3 grid gap-x-6 gap-y-2 [overflow-wrap:anywhere] sm:grid-cols-[max-content_1fr]">
         <dt className="font-medium">{refused ? "What the agent tried" : "The agent's last message"}</dt>
         <dd>{refused ? <code>{blocked.attempted}</code> : (blocked.attempted ?? "not recorded")}</dd>
         <dt className="font-medium">What PatchGate recorded</dt>
@@ -122,7 +122,7 @@ export function RunPage({ file }: { file: string }) {
               <time className="ml-2 text-xs text-slate-700 dark:text-slate-400" dateTime={step.at}>
                 {step.at.replace("T", " ").slice(0, 19)} UTC
               </time>
-              {step.note && <p className="text-sm text-slate-800 dark:text-slate-300">{step.note}</p>}
+              {step.note && <p className="max-w-prose text-sm text-slate-800 dark:text-slate-300">{step.note}</p>}
             </li>
           ))}
         </ol>
@@ -131,7 +131,7 @@ export function RunPage({ file }: { file: string }) {
       {run.plan && (
         <Section title="Plan" id="plan">
           <p className="max-w-prose">{run.plan.summary}</p>
-          <ol className="mt-2 list-decimal space-y-1 pl-6 text-sm">
+          <ol className="mt-2 max-w-prose list-decimal space-y-1 pl-6 text-sm">
             {run.plan.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -156,7 +156,7 @@ export function RunPage({ file }: { file: string }) {
               </tr>
             ))}
           </Table>
-          <p className="mt-2 text-xs text-slate-700 dark:text-slate-400">
+          <p className="mt-2 max-w-prose text-xs text-slate-700 dark:text-slate-400">
             A tag shows that the agent claims a test covers a criterion. Hidden tests and review check whether it does.
           </p>
         </Section>

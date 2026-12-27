@@ -76,7 +76,7 @@ export function HomePage() {
         return (
           <section key={key} aria-labelledby={`group-${key}`} className="mt-8">
             <h2 id={`group-${key}`} className="text-lg font-medium">{title}</h2>
-            <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+            <ul className="mt-3 grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
               {members.map((entry) => <RunCard key={entry.file} entry={entry} />)}
             </ul>
           </section>

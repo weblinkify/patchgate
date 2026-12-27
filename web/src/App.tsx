@@ -30,11 +30,11 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded focus:bg-white focus:p-2 dark:focus:bg-slate-900"
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-white focus:p-2 dark:focus:bg-slate-900"
         onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
         Skip to content
       </a>
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-3 md:sticky md:top-0 md:z-20 md:h-bar md:flex-nowrap md:px-8 md:py-0 dark:border-slate-700 dark:bg-slate-900">
         <a href="#/" className="flex items-center gap-2 text-lg font-medium">
           <Icon className="h-6 w-6 text-blue-600 dark:text-blue-300">{NAV[2]?.icon}</Icon>
           PatchGate
@@ -44,7 +44,7 @@ export function App() {
         </p>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto border-b border-slate-300 bg-white p-2 md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-r md:py-4 dark:border-slate-700 dark:bg-slate-900">
+        <nav aria-label="Main" className="sticky top-0 z-10 flex h-bar items-center gap-1 overflow-x-auto border-b border-slate-300 bg-white px-2 md:top-bar md:h-[calc(100dvh-var(--spacing-bar))] md:w-56 md:shrink-0 md:flex-col md:items-stretch md:overflow-y-auto md:border-b-0 md:border-r md:p-4 dark:border-slate-700 dark:bg-slate-900">
           {NAV.map(({ label, href, pages, icon }) => {
             const active = pages.includes(route.page);
             return (
@@ -57,7 +57,7 @@ export function App() {
           })}
         </nav>
         <div className="min-w-0 flex-1">
-          <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 focus:outline-none md:px-8">
+          <main id="main" tabIndex={-1} className="max-w-screen-2xl px-4 py-6 focus:outline-none md:px-8">
             {route.page === "home" && <HomePage />}
             {route.page === "run" && <RunPage file={route.file} />}
             {route.page === "evals" && <EvalsPage />}
@@ -68,8 +68,10 @@ export function App() {
               </p>
             )}
           </main>
-          <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-700 md:px-8 dark:text-slate-400">
-            Static site. Data made by <code>patchgate export</code> and secret-scanned before it was committed. The agent never runs here.
+          <footer className="max-w-screen-2xl px-4 pb-8 text-xs text-slate-700 md:px-8 dark:text-slate-400">
+            <p className="max-w-prose">
+              Static site. Data made by <code>patchgate export</code> and secret-scanned before it was committed. The agent never runs here.
+            </p>
           </footer>
         </div>
       </div>
