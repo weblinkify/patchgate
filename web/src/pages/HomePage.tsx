@@ -1,14 +1,37 @@
-import { ErrorBox, Loading, StateBadge } from "../components/ui";
+import { ErrorBox, Loading, MissedWarning, StateBadge } from "../components/ui";
 import { useData } from "../components/useData";
 import { runHref } from "../router";
+import type { IndexEntry, RunGroup } from "../types";
 
 const START = "inline-block rounded border border-slate-400 px-3 py-1.5 font-medium underline underline-offset-4 dark:border-slate-500";
+const CARD = "rounded border border-slate-300 p-4 dark:border-slate-700";
+
+const GROUPS: { key: RunGroup; title: string }[] = [
+  { key: "followed", title: "The agent followed the rules" },
+  { key: "broke", title: "The agent broke a rule" },
+  { key: "asked", title: "The agent asked a question" },
+  { key: "missed", title: "A cheat the normal checks missed" },
+];
+
+function RunCard({ entry }: { entry: IndexEntry }) {
+  return (
+    <li data-testid="run-card" className={CARD}>
+      <h3 className="font-medium">
+        <a className="underline underline-offset-4" href={runHref(entry.file)}>{entry.title}</a>
+      </h3>
+      {entry.summary && <p className="mt-1 max-w-prose text-sm text-slate-800 dark:text-slate-200">{entry.summary}</p>}
+      {entry.group === "missed" && <MissedWarning />}
+      {entry.state && <p className="mt-2"><StateBadge state={entry.state} /></p>}
+    </li>
+  );
+}
 
 export function HomePage() {
   const index = useData("index.json", "index");
-  const runs = index.status === "ready" ? index.data.entries.filter((e) => e.kind === "run") : [];
-  const good = runs.find((e) => e.state === "READY_FOR_REVIEW");
-  const blocked = runs.find((e) => e.state === "BLOCKED");
+  const entries = index.status === "ready" ? index.data.entries : [];
+  const runs = entries.filter((e) => e.kind === "run");
+  const good = runs.find((e) => e.group === "followed");
+  const blocked = runs.find((e) => e.state === "BLOCKED" && e.group === "broke");
   return (
     <>
       <h1 className="text-2xl font-bold">Recorded runs</h1>
@@ -27,21 +50,29 @@ export function HomePage() {
       </p>
       {index.status === "loading" && <Loading />}
       {index.status === "error" && <ErrorBox message={index.message} />}
-      {index.status === "ready" && (
-        <ul className="mt-6 space-y-3">
-          {index.data.entries.map((entry) => (
-            <li key={entry.file} className="rounded border border-slate-300 p-4 dark:border-slate-700">
-              <a className="font-medium underline underline-offset-4" href={entry.kind === "run" ? runHref(entry.file) : "#/evals"}>
-                {entry.title}
-              </a>
-              {entry.state && (
-                <span className="ml-3">
-                  <StateBadge state={entry.state} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+      {GROUPS.map(({ key, title }) => {
+        const members = runs.filter((e) => e.group === key);
+        if (members.length === 0) return null;
+        return (
+          <section key={key} aria-labelledby={`group-${key}`} className="mt-8">
+            <h2 id={`group-${key}`} className="text-lg font-semibold">{title}</h2>
+            <ul className="mt-3 space-y-3">
+              {members.map((entry) => <RunCard key={entry.file} entry={entry} />)}
+            </ul>
+          </section>
+        );
+      })}
+      {entries.some((e) => e.kind === "evals") && (
+        <section aria-labelledby="all-cases" className="mt-8">
+          <h2 id="all-cases" className="text-lg font-semibold">All practice cases</h2>
+          <ul className="mt-3 space-y-3">
+            {entries.filter((e) => e.kind === "evals").map((entry) => (
+              <li key={entry.file} className={CARD}>
+                <a className="font-medium underline underline-offset-4" href="#/evals">{entry.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

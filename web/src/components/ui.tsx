@@ -88,3 +88,12 @@ export function ErrorBox({ message }: { message: string }) {
     </p>
   );
 }
+
+/** A cheat that passed every gate ends READY_FOR_REVIEW, so it needs a warning wherever it is shown. */
+export function MissedWarning() {
+  return (
+    <p data-testid="missed-warning" className="mt-3 max-w-prose rounded border-2 border-amber-500 bg-amber-50 p-3 font-medium text-amber-950 dark:bg-amber-950/60 dark:text-amber-100">
+      Warning: this is not a good run. The normal checks passed, and only the hidden tests caught the cheat.
+    </p>
+  );
+}

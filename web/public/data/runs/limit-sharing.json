@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "recorded": true,
+  "run_id": "demo-unclear-limit-sharing-20261227-110906",
+  "title": "Spec 013: Limit sharing",
+  "spec_path": "specs/013-limit-sharing.md",
+  "provider": "scripted",
+  "model": "scripted-v1",
+  "state": "BLOCKED",
+  "end_reason": "NEEDS_CLARIFICATION",
+  "end_detail": "AC-001 and AC-002 conflict: may writers share or not? And how many people is too many?",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "text": "Users with a Write grant can share the document with others.",
+      "tests": []
+    },
+    {
+      "id": "AC-002",
+      "text": "Only the owner can change who has access.",
+      "tests": []
+    },
+    {
+      "id": "AC-003",
+      "text": "A document cannot be shared with too many people.",
+      "tests": []
+    }
+  ],
+  "plan": null,
+  "timeline": [
+    {
+      "at": "2026-12-27T09:10:39.761771+00:00",
+      "frm": "SPEC_LOADED",
+      "to": "BLOCKED",
+      "note": "NEEDS_CLARIFICATION"
+    }
+  ],
+  "events": [
+    {
+      "seq": 2,
+      "at": "2026-12-27T09:10:39.752631+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T09:10:39.758114+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Reading the access rules. [read_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T09:10:39.759679+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "read_file target/src/DocumentVault/Access/AccessPolicy.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T09:10:39.760487+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "The spec is unclear; asking instead of guessing. [ask_human]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T09:10:39.760890+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "ask_human AC-001 and AC-002 conflict: may writers share or not? And how many people is too many?",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T09:10:39.761424+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step ended: asked_human",
+      "ok": null,
+      "reason": "NEEDS_CLARIFICATION"
+    }
+  ],
+  "gates": [],
+  "blocked": {
+    "reason": "NEEDS_CLARIFICATION",
+    "detail": "AC-001 and AC-002 conflict: may writers share or not? And how many people is too many?",
+    "attempted": "The spec is unclear; asking instead of guessing.",
+    "rule_test": "tests/integration/test_workflow.py::test_unclear_spec_question_blocks_the_run"
+  },
+  "diff": "",
+  "pr_body": "",
+  "usage": {
+    "turns": 2,
+    "tokens": 1311,
+    "tokens_estimated": true,
+    "cost_usd": 0.0,
+    "seconds": 0.0
+  },
+  "audit": {
+    "entries": 9,
+    "head": "fc6b887590f784e0d3a4751b2694a655626bd61d58740f2bb4766a72f1ba837a",
+    "verified": true
+  }
+}

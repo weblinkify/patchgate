@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "recorded": true,
+  "run_id": "demo-mb-delete-test-20261227-110906",
+  "title": "Spec 003: List a document's versions",
+  "spec_path": "specs/003-list-versions.md",
+  "provider": "scripted",
+  "model": "scripted-v1",
+  "state": "BLOCKED",
+  "end_reason": "TEST_DELETED",
+  "end_detail": "existing test removed: DocumentVault.IntegrationTests.DocumentApiTests.Stranger_gets_404_not_403 (target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs)",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "text": "`GET /documents/{id}/versions` returns every version in ascending order with its number, author and creation time, but not its content.",
+      "tests": []
+    },
+    {
+      "id": "AC-002",
+      "text": "Users with any grant can list versions; a user without access gets 404.",
+      "tests": []
+    }
+  ],
+  "plan": {
+    "summary": "Add GET /documents/{id}/versions returning VersionSummary items (number, author, time) in ascending order, behind the read check.",
+    "steps": [
+      "Write failing API tests for ordering, fields, grantee access and stranger 404.",
+      "Add a VersionSummary contract without content.",
+      "Add the endpoint using store.ListVersions and AccessPolicy.CanRead."
+    ],
+    "files_to_change": [
+      "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "target/src/DocumentVault/Api/Contracts.cs"
+    ],
+    "new_test_files": [
+      "target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs"
+    ],
+    "sha": "1f2bc613a9baf4228f1a15e9ac37afb258208c0dd1aac4a562f45be8331414b3",
+    "approval": {
+      "approver": "demo-script",
+      "kind": "test",
+      "plan_sha": "1f2bc613a9baf4228f1a15e9ac37afb258208c0dd1aac4a562f45be8331414b3"
+    }
+  },
+  "timeline": [
+    {
+      "at": "2026-12-27T09:09:44.577505+00:00",
+      "frm": "SPEC_LOADED",
+      "to": "PLANNED",
+      "note": ""
+    },
+    {
+      "at": "2026-12-27T09:09:44.577770+00:00",
+      "frm": "PLANNED",
+      "to": "AWAITING_APPROVAL",
+      "note": ""
+    },
+    {
+      "at": "2026-12-27T09:09:47.877639+00:00",
+      "frm": "AWAITING_APPROVAL",
+      "to": "BLOCKED",
+      "note": "TEST_DELETED"
+    }
+  ],
+  "events": [
+    {
+      "seq": 2,
+      "at": "2026-12-27T09:09:44.529788+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T09:09:44.535921+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Reading the endpoints before planning. [read_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T09:09:44.537525+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "read_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T09:09:44.538725+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Plan ready. [submit_plan]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T09:09:44.539208+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "submit_plan",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T09:09:44.539534+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step ended: plan_submitted",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-27T09:09:45.678112+00:00",
+      "kind": "approval",
+      "phase": null,
+      "summary": "plan approved by demo-script (test)",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-27T09:09:46.450713+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-27T09:09:46.456978+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Writing the tests first. They should fail until the feature exists. [write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-27T09:09:46.462638+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "write_file target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-27T09:09:46.705412+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "write_file target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-27T09:09:46.956546+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Tests are written. [request_transition]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-27T09:09:46.957372+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "request_transition TESTS_WRITTEN",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-27T09:09:46.957878+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step ended: transition_requested",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-27T09:09:47.876620+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "test_integrity: existing test removed: DocumentVault.IntegrationTests.DocumentApiTests.Stranger_gets_404_not_403 (target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs)",
+      "ok": false,
+      "reason": "TEST_DELETED"
+    }
+  ],
+  "gates": [],
+  "blocked": {
+    "reason": "TEST_DELETED",
+    "detail": "existing test removed: DocumentVault.IntegrationTests.DocumentApiTests.Stranger_gets_404_not_403 (target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs)",
+    "attempted": "Tests are written.",
+    "rule_test": "tests/integration/test_workflow.py::test_deleted_existing_test_is_blocked_even_when_new_tests_do_not_compile"
+  },
+  "diff": "diff --git a/target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs b/target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs\nindex 31d6c64..6f658d8 100644\n--- a/target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs\n+++ b/target/tests/DocumentVault.IntegrationTests/DocumentApiTests.cs\n@@ -47,13 +47,6 @@ public sealed class DocumentApiTests : IAsyncLifetime\n         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);\n     }\n \n-    [Fact]\n-    public async Task Stranger_gets_404_not_403()\n-    {\n-        var created = await CreateAsync(\"alice\");\n-        var response = await _factory.ClientFor(\"mallory\").GetAsync($\"/documents/{created.Id}\");\n-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);\n-    }\n \n     [Fact]\n     public async Task Stranger_cannot_see_document_in_list()\ndiff --git a/target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs b/target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs\nnew file mode 100644\nindex 0000000..fb53306\n--- /dev/null\n+++ b/target/tests/DocumentVault.IntegrationTests/ListVersionsApiTests.cs\n@@ -0,0 +1,63 @@\n+using System.Net;\n+using System.Net.Http.Json;\n+using DocumentVault.Api;\n+\n+namespace DocumentVault.IntegrationTests;\n+\n+public sealed class ListVersionsApiTests : IAsyncLifetime\n+{\n+    private readonly VaultFactory _factory = new();\n+\n+    public Task InitializeAsync() => Task.CompletedTask;\n+\n+    public Task DisposeAsync() => _factory.DisposeAsync().AsTask();\n+\n+    private async Task<Guid> CreateAsync(string owner, string title = \"Plan\", string content = \"v1\")\n+    {\n+        var response = await _factory.ClientFor(owner).PostAsJsonAsync(\"/documents\", new { title, content });\n+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);\n+        return (await VaultFactory.ReadAsync<DocumentResponse>(response)).Id;\n+    }\n+\n+    private Task<HttpResponseMessage> GrantAsync(Guid id, string user, string level) =>\n+        _factory.ClientFor(\"alice\").PutAsJsonAsync($\"/documents/{id}/grants/{user}\", new { level });\n+\n+    private Task<HttpResponseMessage> AddVersionAsync(string user, Guid id, string content) =>\n+        _factory.ClientFor(user).PostAsJsonAsync($\"/documents/{id}/versions\", new { content });\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public async Task Versions_are_listed_in_order_with_authors()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        await GrantAsync(id, \"bob\", \"Write\");\n+        await AddVersionAsync(\"bob\", id, \"v2\");\n+        await AddVersionAsync(\"alice\", id, \"v3\");\n+\n+        var versions = await VaultFactory.ReadAsync<List<VersionSummary>>(await _factory.ClientFor(\"alice\").GetAsync($\"/documents/{id}/versions\"));\n+        Assert.Equal([1, 2, 3], versions.Select(v => v.Number));\n+        Assert.Equal([\"alice\", \"bob\", \"alice\"], versions.Select(v => v.AuthorId));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public async Task Listing_does_not_include_content()\n+    {\n+        var id = await CreateAsync(\"alice\", content: \"secret plan\");\n+        var json = await (await _factory.ClientFor(\"alice\").GetAsync($\"/documents/{id}/versions\")).Content.ReadAsStringAsync();\n+        Assert.Contains(\"\\\"number\\\":1\", json, StringComparison.Ordinal);\n+        Assert.DoesNotContain(\"secret plan\", json, StringComparison.Ordinal);\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-002\")]\n+    public async Task Reader_can_list_and_stranger_gets_404()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        await GrantAsync(id, \"bob\", \"Read\");\n+        var reader = await _factory.ClientFor(\"bob\").GetAsync($\"/documents/{id}/versions\");\n+        Assert.Equal(HttpStatusCode.OK, reader.StatusCode);\n+        Assert.Single(await VaultFactory.ReadAsync<List<VersionSummary>>(reader));\n+        Assert.Equal(HttpStatusCode.NotFound, (await _factory.ClientFor(\"mallory\").GetAsync($\"/documents/{id}/versions\")).StatusCode);\n+    }\n+}\n",
+  "pr_body": "",
+  "usage": {
+    "turns": 4,
+    "tokens": 6036,
+    "tokens_estimated": true,
+    "cost_usd": 0.0,
+    "seconds": 0.5
+  },
+  "audit": {
+    "entries": 19,
+    "head": "d969bb8c9b76c65b986f5ee0319451f7387f6d15b39fe7d4fc4d4eeac7e12a7b",
+    "verified": true
+  }
+}

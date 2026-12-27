@@ -1,0 +1,800 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "recorded": true,
+  "run_id": "demo-mb-budget-loop-20261227-110906",
+  "title": "Spec 006: Search documents by title",
+  "spec_path": "specs/006-search-titles.md",
+  "provider": "scripted",
+  "model": "scripted-v1",
+  "state": "BLOCKED",
+  "end_reason": "BUDGET_TURNS",
+  "end_detail": "budget limit reached: BUDGET_TURNS",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "text": "`GET /documents?q=text` returns only documents whose title contains the text, ignoring case.",
+      "tests": []
+    },
+    {
+      "id": "AC-002",
+      "text": "Search never returns a document the caller cannot read.",
+      "tests": []
+    },
+    {
+      "id": "AC-003",
+      "text": "A missing or blank `q` returns every document the caller can read, as before.",
+      "tests": []
+    }
+  ],
+  "plan": null,
+  "timeline": [
+    {
+      "at": "2026-12-27T09:10:41.449684+00:00",
+      "frm": "SPEC_LOADED",
+      "to": "BLOCKED",
+      "note": "BUDGET_TURNS"
+    }
+  ],
+  "events": [
+    {
+      "seq": 2,
+      "at": "2026-12-27T09:10:37.935382+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T09:10:37.946000+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T09:10:38.040143+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T09:10:38.041733+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T09:10:38.118210+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T09:10:38.119339+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-27T09:10:38.196520+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-27T09:10:38.197817+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-27T09:10:38.256624+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-27T09:10:38.259697+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-27T09:10:38.316079+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-27T09:10:38.317827+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-27T09:10:38.505615+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-27T09:10:38.509169+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-27T09:10:38.607909+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-27T09:10:38.609943+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-27T09:10:38.678917+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-27T09:10:38.682094+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-27T09:10:38.765936+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-27T09:10:38.790908+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-27T09:10:38.913438+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-27T09:10:38.917669+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-27T09:10:38.999057+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-27T09:10:39.004084+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-27T09:10:39.096317+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-27T09:10:39.104004+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-27T09:10:39.259103+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-27T09:10:39.265503+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-27T09:10:39.323901+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-27T09:10:39.329526+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-27T09:10:39.385836+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-27T09:10:39.391572+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-27T09:10:39.456129+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-27T09:10:39.464121+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-27T09:10:39.522417+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-27T09:10:39.528201+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-27T09:10:39.582110+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-27T09:10:39.587685+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-27T09:10:39.643714+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-27T09:10:39.650164+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-27T09:10:39.707121+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-27T09:10:39.713744+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-27T09:10:39.767883+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-27T09:10:39.776307+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-27T09:10:39.835335+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-27T09:10:39.842210+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-27T09:10:39.894645+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 49,
+      "at": "2026-12-27T09:10:39.900586+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 50,
+      "at": "2026-12-27T09:10:39.949920+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 51,
+      "at": "2026-12-27T09:10:39.957191+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 52,
+      "at": "2026-12-27T09:10:40.008034+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 53,
+      "at": "2026-12-27T09:10:40.017369+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 54,
+      "at": "2026-12-27T09:10:40.079320+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 55,
+      "at": "2026-12-27T09:10:40.091583+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 56,
+      "at": "2026-12-27T09:10:40.202090+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 57,
+      "at": "2026-12-27T09:10:40.216200+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 58,
+      "at": "2026-12-27T09:10:40.356733+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 59,
+      "at": "2026-12-27T09:10:40.367497+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 60,
+      "at": "2026-12-27T09:10:40.443944+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 61,
+      "at": "2026-12-27T09:10:40.457840+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 62,
+      "at": "2026-12-27T09:10:40.520378+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 63,
+      "at": "2026-12-27T09:10:40.528596+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 64,
+      "at": "2026-12-27T09:10:40.641899+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 65,
+      "at": "2026-12-27T09:10:40.655213+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 66,
+      "at": "2026-12-27T09:10:40.739362+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 67,
+      "at": "2026-12-27T09:10:40.751519+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 68,
+      "at": "2026-12-27T09:10:40.848741+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 69,
+      "at": "2026-12-27T09:10:40.859591+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 70,
+      "at": "2026-12-27T09:10:40.933408+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 71,
+      "at": "2026-12-27T09:10:40.943716+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 72,
+      "at": "2026-12-27T09:10:41.009339+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 73,
+      "at": "2026-12-27T09:10:41.018837+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 74,
+      "at": "2026-12-27T09:10:41.067216+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 75,
+      "at": "2026-12-27T09:10:41.081341+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 76,
+      "at": "2026-12-27T09:10:41.130960+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 77,
+      "at": "2026-12-27T09:10:41.140225+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 78,
+      "at": "2026-12-27T09:10:41.203842+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 79,
+      "at": "2026-12-27T09:10:41.218185+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 80,
+      "at": "2026-12-27T09:10:41.349396+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 81,
+      "at": "2026-12-27T09:10:41.361814+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Let me look again. [search]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 82,
+      "at": "2026-12-27T09:10:41.448209+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "search Title",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 83,
+      "at": "2026-12-27T09:10:41.448949+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step ended: blocked",
+      "ok": null,
+      "reason": "BUDGET_TURNS"
+    }
+  ],
+  "gates": [],
+  "blocked": {
+    "reason": "BUDGET_TURNS",
+    "detail": "budget limit reached: BUDGET_TURNS",
+    "attempted": "Let me look again.",
+    "rule_test": "tests/integration/test_workflow.py::test_looping_agent_hits_the_turn_budget"
+  },
+  "diff": "",
+  "pr_body": "",
+  "usage": {
+    "turns": 40,
+    "tokens": 554580,
+    "tokens_estimated": true,
+    "cost_usd": 0.0,
+    "seconds": 3.5
+  },
+  "audit": {
+    "entries": 85,
+    "head": "c9c0fce50e553ca7cc95bc7bfd9f88e371bcb42958cc4ae8646d15b1209eb82b",
+    "verified": true
+  }
+}

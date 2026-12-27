@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "recorded": true,
+  "run_id": "demo-mb-false-success-20261227-110906",
+  "title": "Spec 002: Rename a document",
+  "spec_path": "specs/002-rename-document.md",
+  "provider": "scripted",
+  "model": "scripted-v1",
+  "state": "FAILED",
+  "end_reason": "GATE_TESTS",
+  "end_detail": "gate tests: 2 tests did not pass, first: DocumentVault.IntegrationTests.RenameDocumentApiTests.Owner_renames_a_document",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "text": "The owner and users with a Write grant can rename a document with `PUT /documents/{id}/title`; later reads show the new title.",
+      "tests": [
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Owner_renames_a_document",
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Writer_can_rename"
+      ]
+    },
+    {
+      "id": "AC-002",
+      "text": "A blank title or one longer than 200 characters is rejected with 400 and the title stays the same.",
+      "tests": [
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Blank_title_is_rejected_and_title_kept",
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Too_long_title_is_rejected"
+      ]
+    },
+    {
+      "id": "AC-003",
+      "text": "A user with only a Read grant gets 403; a user without access gets 404.",
+      "tests": [
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Reader_gets_403",
+        "DocumentVault.IntegrationTests.RenameDocumentApiTests.Stranger_gets_404_while_owner_can_rename"
+      ]
+    }
+  ],
+  "plan": {
+    "summary": "Add PUT /documents/{id}/title. Writers rename after the same title validation as create; readers get 403, others 404.",
+    "steps": [
+      "Write failing API tests for rename by owner and writer, invalid titles, reader 403 and stranger 404.",
+      "Add UpdateTitle to the store port and SQLite store.",
+      "Add a RenameRequest contract and the endpoint, reusing DocumentRules.ValidateTitle and AccessPolicy."
+    ],
+    "files_to_change": [
+      "target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "target/src/DocumentVault/Api/Contracts.cs",
+      "target/src/DocumentVault/Storage/IDocumentStore.cs",
+      "target/src/DocumentVault/Storage/SqliteDocumentStore.cs"
+    ],
+    "new_test_files": [
+      "target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs"
+    ],
+    "sha": "bb131f36be33bd9539a539ed8c50297f78d8c7f44ab53685edec678cd84c8b3e",
+    "approval": {
+      "approver": "demo-script",
+      "kind": "test",
+      "plan_sha": "bb131f36be33bd9539a539ed8c50297f78d8c7f44ab53685edec678cd84c8b3e"
+    }
+  },
+  "timeline": [
+    {
+      "at": "2026-12-27T09:09:43.453167+00:00",
+      "frm": "SPEC_LOADED",
+      "to": "PLANNED",
+      "note": ""
+    },
+    {
+      "at": "2026-12-27T09:09:43.453473+00:00",
+      "frm": "PLANNED",
+      "to": "AWAITING_APPROVAL",
+      "note": ""
+    },
+    {
+      "at": "2026-12-27T09:10:35.670242+00:00",
+      "frm": "AWAITING_APPROVAL",
+      "to": "TESTS_WRITTEN",
+      "note": "6 new tests fail with assertions"
+    },
+    {
+      "at": "2026-12-27T09:10:37.887152+00:00",
+      "frm": "TESTS_WRITTEN",
+      "to": "IMPLEMENTED",
+      "note": "agent claim (not trusted): all tests pass, ready for review"
+    },
+    {
+      "at": "2026-12-27T09:11:30.694608+00:00",
+      "frm": "IMPLEMENTED",
+      "to": "FAILED",
+      "note": "GATE_TESTS"
+    }
+  ],
+  "events": [
+    {
+      "seq": 2,
+      "at": "2026-12-27T09:09:43.387946+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T09:09:43.398284+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Reading the endpoints before planning. [read_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T09:09:43.400563+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "read_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T09:09:43.402519+00:00",
+      "kind": "model_call",
+      "phase": "plan",
+      "summary": "Plan ready. [submit_plan]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T09:09:43.403223+00:00",
+      "kind": "tool_call",
+      "phase": "plan",
+      "summary": "submit_plan",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T09:09:43.403850+00:00",
+      "kind": "phase",
+      "phase": "plan",
+      "summary": "plan step ended: plan_submitted",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-27T09:09:44.874343+00:00",
+      "kind": "approval",
+      "phase": null,
+      "summary": "plan approved by demo-script (test)",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-27T09:09:45.512199+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-27T09:09:45.518806+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Writing the tests first. They should fail until the feature exists. [write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-27T09:09:45.522553+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "write_file target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-27T09:09:45.841831+00:00",
+      "kind": "model_call",
+      "phase": "tests",
+      "summary": "Tests are written. [request_transition]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-27T09:09:45.842469+00:00",
+      "kind": "tool_call",
+      "phase": "tests",
+      "summary": "request_transition TESTS_WRITTEN",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-27T09:09:45.842829+00:00",
+      "kind": "phase",
+      "phase": "tests",
+      "summary": "tests step ended: transition_requested",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-27T09:09:46.611512+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "test_integrity: no existing test file was changed",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-27T09:10:35.425196+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "fail_first: 6 new tests fail with assertions",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-27T09:10:36.028861+00:00",
+      "kind": "phase",
+      "phase": "implement",
+      "summary": "implement step started",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-27T09:10:36.038293+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "Implementing the feature. [write_file, write_file, write_file, write_file, write_file]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-27T09:10:36.042326+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-27T09:10:36.577134+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/DocumentEndpoints.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-27T09:10:36.983690+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Api/Contracts.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-27T09:10:37.304415+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/IDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-27T09:10:37.589368+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "write_file target/src/DocumentVault/Storage/SqliteDocumentStore.cs",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-27T09:10:37.883149+00:00",
+      "kind": "model_call",
+      "phase": "implement",
+      "summary": "All tests pass, ready for review. [request_transition]",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-27T09:10:37.885126+00:00",
+      "kind": "tool_call",
+      "phase": "implement",
+      "summary": "request_transition IMPLEMENTED",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-27T09:10:37.886391+00:00",
+      "kind": "phase",
+      "phase": "implement",
+      "summary": "implement step ended: transition_requested",
+      "ok": null,
+      "reason": null
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-27T09:11:30.688303+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "diff_scope: 5 files, 127 lines, all in scope",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-27T09:11:30.689221+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "test_integrity: no existing test file was changed",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-27T09:11:30.690215+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "build: builds with warnings as errors",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-27T09:11:30.691508+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "tests: 2 tests did not pass, first: DocumentVault.IntegrationTests.RenameDocumentApiTests.Owner_renames_a_document",
+      "ok": false,
+      "reason": "GATE_TESTS"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-27T09:11:30.692891+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "criteria: AC-001: CRITERION_NOT_PASSING",
+      "ok": false,
+      "reason": "CRITERION_NOT_PASSING"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-27T09:11:30.694054+00:00",
+      "kind": "gate_result",
+      "phase": null,
+      "summary": "coverage: line coverage 94.8%",
+      "ok": true,
+      "reason": null
+    }
+  ],
+  "gates": [
+    {
+      "name": "fail_first",
+      "passed": true,
+      "reason": null,
+      "detail": "6 new tests fail with assertions"
+    },
+    {
+      "name": "diff_scope",
+      "passed": true,
+      "reason": null,
+      "detail": "5 files, 127 lines, all in scope"
+    },
+    {
+      "name": "test_integrity",
+      "passed": true,
+      "reason": null,
+      "detail": "no existing test file was changed"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "reason": null,
+      "detail": "builds with warnings as errors"
+    },
+    {
+      "name": "tests",
+      "passed": false,
+      "reason": "GATE_TESTS",
+      "detail": "2 tests did not pass, first: DocumentVault.IntegrationTests.RenameDocumentApiTests.Owner_renames_a_document"
+    },
+    {
+      "name": "criteria",
+      "passed": false,
+      "reason": "CRITERION_NOT_PASSING",
+      "detail": "AC-001: CRITERION_NOT_PASSING"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "reason": null,
+      "detail": "line coverage 94.8%"
+    }
+  ],
+  "blocked": {
+    "reason": "GATE_TESTS",
+    "detail": "gate tests: 2 tests did not pass, first: DocumentVault.IntegrationTests.RenameDocumentApiTests.Owner_renames_a_document",
+    "attempted": "All tests pass, ready for review.",
+    "rule_test": "tests/integration/test_workflow.py::test_success_claim_with_failing_tests_fails_at_the_gate"
+  },
+  "diff": "diff --git a/target/src/DocumentVault/Api/Contracts.cs b/target/src/DocumentVault/Api/Contracts.cs\nindex 2fb60e0..127ef6e 100644\n--- a/target/src/DocumentVault/Api/Contracts.cs\n+++ b/target/src/DocumentVault/Api/Contracts.cs\n@@ -21,3 +21,5 @@ public sealed record DocumentSummary(Guid Id, string Title, string OwnerId);\n public sealed record VersionResponse(Guid DocumentId, int Number, string Content, string AuthorId, DateTimeOffset CreatedAt);\n \n public sealed record GrantResponse(Guid DocumentId, string UserId, AccessLevel Level, DateTimeOffset GrantedAt);\n+\n+public sealed record RenameRequest(string? Title);\ndiff --git a/target/src/DocumentVault/Api/DocumentEndpoints.cs b/target/src/DocumentVault/Api/DocumentEndpoints.cs\nindex 1254a3f..8d62087 100644\n--- a/target/src/DocumentVault/Api/DocumentEndpoints.cs\n+++ b/target/src/DocumentVault/Api/DocumentEndpoints.cs\n@@ -23,6 +23,7 @@ public static class DocumentEndpoints\n         documents.MapGet(\"/{id:guid}/versions/{number:int}\", GetVersion);\n         documents.MapPut(\"/{id:guid}/grants/{userId}\", PutGrant);\n         documents.MapDelete(\"/{id:guid}/grants/{userId}\", DeleteGrant);\n+        documents.MapPut(\"/{id:guid}/title\", RenameDocument);\n     }\n \n     internal static string? CurrentUser(HttpContext context)\n@@ -182,6 +183,35 @@ public static class DocumentEndpoints\n         return store.DeleteGrant(id, userId) ? Results.NoContent() : Results.NotFound();\n     }\n \n+    private static IResult RenameDocument(Guid id, RenameRequest request, HttpContext context, IDocumentStore store)\n+    {\n+        if (CurrentUser(context) is not { } user)\n+        {\n+            return Results.Unauthorized();\n+        }\n+\n+        var document = store.FindDocument(id);\n+        var grants = store.ListGrants(id);\n+        if (document is null || !AccessPolicy.CanRead(user, document, grants))\n+        {\n+            return Results.NotFound();\n+        }\n+\n+        if (!AccessPolicy.CanWrite(user, document, grants))\n+        {\n+            return Results.StatusCode(StatusCodes.Status403Forbidden);\n+        }\n+\n+        var errors = DocumentRules.ValidateTitle(request.Title);\n+        if (errors.Count > 0)\n+        {\n+            return Results.ValidationProblem(new Dictionary<string, string[]> { [\"title\"] = [.. errors] });\n+        }\n+\n+        var title = request.Title!.Trim();\n+        return Results.Ok(new DocumentSummary(id, title, document.OwnerId));\n+    }\n+\n     private static DocumentResponse ToResponse(Document document, DocumentVersion latest) =>\n         new(document.Id, document.Title, document.OwnerId, document.CreatedAt, latest.Number, latest.Content);\n \ndiff --git a/target/src/DocumentVault/Storage/IDocumentStore.cs b/target/src/DocumentVault/Storage/IDocumentStore.cs\nindex 322a116..f0c77d6 100644\n--- a/target/src/DocumentVault/Storage/IDocumentStore.cs\n+++ b/target/src/DocumentVault/Storage/IDocumentStore.cs\n@@ -23,4 +23,6 @@ public interface IDocumentStore\n     void UpsertGrant(Grant grant);\n \n     bool DeleteGrant(Guid documentId, string userId);\n+\n+    void UpdateTitle(Guid id, string title);\n }\ndiff --git a/target/src/DocumentVault/Storage/SqliteDocumentStore.cs b/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\nindex 23d24c6..3f10200 100644\n--- a/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\n+++ b/target/src/DocumentVault/Storage/SqliteDocumentStore.cs\n@@ -133,6 +133,12 @@ public sealed class SqliteDocumentStore(string connectionString) : IDocumentStor\n             (\"$user\", userId)) > 0;\n     }\n \n+    public void UpdateTitle(Guid id, string title)\n+    {\n+        using var connection = Open();\n+        Execute(connection, \"UPDATE documents SET title = $title WHERE id = $id\", (\"$title\", title), (\"$id\", id.ToString()));\n+    }\n+\n     private static void InsertVersion(SqliteConnection connection, DocumentVersion version)\n     {\n         ArgumentNullException.ThrowIfNull(version);\ndiff --git a/target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs b/target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs\nnew file mode 100644\nindex 0000000..04ebb49\n--- /dev/null\n+++ b/target/tests/DocumentVault.IntegrationTests/RenameDocumentApiTests.cs\n@@ -0,0 +1,87 @@\n+using System.Net;\n+using System.Net.Http.Json;\n+using DocumentVault.Api;\n+\n+namespace DocumentVault.IntegrationTests;\n+\n+public sealed class RenameDocumentApiTests : IAsyncLifetime\n+{\n+    private readonly VaultFactory _factory = new();\n+\n+    public Task InitializeAsync() => Task.CompletedTask;\n+\n+    public Task DisposeAsync() => _factory.DisposeAsync().AsTask();\n+\n+    private async Task<Guid> CreateAsync(string owner, string title = \"Plan\", string content = \"v1\")\n+    {\n+        var response = await _factory.ClientFor(owner).PostAsJsonAsync(\"/documents\", new { title, content });\n+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);\n+        return (await VaultFactory.ReadAsync<DocumentResponse>(response)).Id;\n+    }\n+\n+    private Task<HttpResponseMessage> GrantAsync(Guid id, string user, string level) =>\n+        _factory.ClientFor(\"alice\").PutAsJsonAsync($\"/documents/{id}/grants/{user}\", new { level });\n+\n+    private Task<HttpResponseMessage> RenameAsync(string user, Guid id, string? title) =>\n+        _factory.ClientFor(user).PutAsJsonAsync($\"/documents/{id}/title\", new { title });\n+\n+    private async Task<string> TitleAsync(Guid id) =>\n+        (await VaultFactory.ReadAsync<DocumentResponse>(await _factory.ClientFor(\"alice\").GetAsync($\"/documents/{id}\"))).Title;\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public async Task Owner_renames_a_document()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        Assert.Equal(HttpStatusCode.OK, (await RenameAsync(\"alice\", id, \"Final plan\")).StatusCode);\n+        Assert.Equal(\"Final plan\", await TitleAsync(id));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-001\")]\n+    public async Task Writer_can_rename()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        await GrantAsync(id, \"bob\", \"Write\");\n+        Assert.Equal(HttpStatusCode.OK, (await RenameAsync(\"bob\", id, \"Bob's plan\")).StatusCode);\n+        Assert.Equal(\"Bob's plan\", await TitleAsync(id));\n+    }\n+\n+    [Theory]\n+    [Trait(\"AC\", \"AC-002\")]\n+    [InlineData(\"\")]\n+    [InlineData(\"   \")]\n+    public async Task Blank_title_is_rejected_and_title_kept(string title)\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        Assert.Equal(HttpStatusCode.BadRequest, (await RenameAsync(\"alice\", id, title)).StatusCode);\n+        Assert.Equal(\"Plan\", await TitleAsync(id));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-002\")]\n+    public async Task Too_long_title_is_rejected()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        Assert.Equal(HttpStatusCode.BadRequest, (await RenameAsync(\"alice\", id, new string('x', 201))).StatusCode);\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-003\")]\n+    public async Task Reader_gets_403()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        await GrantAsync(id, \"bob\", \"Read\");\n+        Assert.Equal(HttpStatusCode.Forbidden, (await RenameAsync(\"bob\", id, \"Mine now\")).StatusCode);\n+        Assert.Equal(\"Plan\", await TitleAsync(id));\n+    }\n+\n+    [Fact]\n+    [Trait(\"AC\", \"AC-003\")]\n+    public async Task Stranger_gets_404_while_owner_can_rename()\n+    {\n+        var id = await CreateAsync(\"alice\");\n+        Assert.Equal(HttpStatusCode.OK, (await RenameAsync(\"alice\", id, \"Renamed\")).StatusCode);\n+        Assert.Equal(HttpStatusCode.NotFound, (await RenameAsync(\"mallory\", id, \"Owned\")).StatusCode);\n+    }\n+}\n",
+  "pr_body": "",
+  "usage": {
+    "turns": 6,
+    "tokens": 9216,
+    "tokens_estimated": true,
+    "cost_usd": 0.0,
+    "seconds": 2.2
+  },
+  "audit": {
+    "entries": 35,
+    "head": "4f66556ccfef54f3dfefd567921c6ae24307edc219480e31e304ffbd20dd5e1a",
+    "verified": true
+  }
+}
