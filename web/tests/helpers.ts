@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const RUN = "#/run/grant-expiry.json";
 export const BLOCKED = "#/run/blocked-edit-workflow.json";
-export const PAGES = { home: "#/", run: RUN, blocked: BLOCKED, evals: "#/evals" } as const;
+export const PAGES = { home: "#/", run: RUN, blocked: BLOCKED, evals: "#/evals", rules: "#/rules", rule: "#/rules/PROTECTED_FILE" } as const;
 
 /** Collect CSP violations and console errors seen while the page is open. */
 export async function watch(page: Page) {

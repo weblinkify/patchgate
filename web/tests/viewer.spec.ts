@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { RulesExport } from "../src/types";
 import { BLOCKED, PAGES, RUN, expectAccessible, open, watch } from "./helpers";
+
+const RULES = JSON.parse(readFileSync(new URL("../public/data/rules.json", import.meta.url), "utf8")) as RulesExport;
 
 for (const [name, hash] of Object.entries(PAGES)) {
   for (const scheme of ["light", "dark"] as const) {
@@ -44,8 +48,68 @@ test("blocked run page says what was tried, which rule stopped it, and links its
   const panel = page.getByRole("region", { name: "Why the harness stopped this run" });
   await expect(panel).toContainText("write_file .github/workflows/ci.yml");
   await expect(panel).toContainText("PROTECTED_FILE");
-  const link = panel.getByRole("link");
+  const link = panel.getByRole("link", { name: /^test_/ });
   await expect(link).toHaveAttribute("href", /github\.com\/weblinkify\/patchgate\/blob\/main\/tests\/.+\.py$/);
+});
+
+test("blocked run shows the plain rule before its code and links to that rule", async ({ page }) => {
+  const rule = RULES.rules.find((r) => r.code === "PROTECTED_FILE");
+  await open(page, BLOCKED);
+  const panel = page.getByRole("region", { name: "Why the harness stopped this run" });
+  await expect(panel.getByTestId("broken-rule")).toHaveText(rule?.rule ?? "missing");
+  const text = await panel.innerText();
+  expect(text.indexOf(rule?.rule ?? "missing")).toBeLessThan(text.indexOf("PROTECTED_FILE"));
+  await panel.getByRole("link", { name: "Read this rule" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "The rules" })).toBeVisible();
+  const card = page.locator("#rule-PROTECTED_FILE");
+  await expect(card).toBeFocused();
+  await expect(card).toBeInViewport();
+  await expect(card).toHaveAttribute("aria-current", "true");
+});
+
+test("rules page lists every rule with its text and links to code and test", async ({ page }) => {
+  await open(page, "#/rules");
+  await expect(page.getByTestId("rule")).toHaveCount(RULES.rules.length + RULES.always_on.length);
+  for (const group of RULES.groups) await expect(page.getByRole("heading", { level: 2, name: group.name })).toBeVisible();
+  for (const r of RULES.rules) {
+    const card = page.locator(`#rule-${r.code}`);
+    for (const text of [r.title, r.rule, r.why, r.on_break, r.code]) await expect(card).toContainText(text);
+    for (const ref of [r.enforced_in, ...r.tests]) {
+      await expect(card.getByRole("link", { name: ref.name, exact: true })).toHaveAttribute("href", new RegExp(`/blob/main/${ref.path}$`));
+    }
+  }
+  for (const a of RULES.always_on) {
+    await expect(page.locator(`#rule-${a.id}`)).toContainText(a.rule);
+    if (a.limit) await expect(page.locator(`#rule-${a.id}`)).toContainText(a.limit);
+  }
+});
+
+test("rules can be searched by word and by code", async ({ page }) => {
+  await open(page, "#/rules");
+  const search = page.getByRole("searchbox", { name: "Search by word or code" });
+  await search.fill("budget_cost");
+  await expect(page.getByTestId("rule")).toHaveCount(1);
+  await expect(page.getByTestId("rule")).toContainText("Cost limit");
+  await search.fill("skipped test");
+  await expect(page.locator("#rule-TEST_SKIPPED")).toBeVisible();
+  await search.fill("no such words here");
+  await expect(page.getByTestId("rule")).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("0 of 28 rules");
+});
+
+test("a link to an unknown rule says so and still lists the rules", async ({ page }) => {
+  await open(page, "#/rules/NOT_A_RULE");
+  await expect(page.getByRole("alert")).toContainText("There is no rule called NOT_A_RULE");
+  await expect(page.locator("#rule-PROTECTED_FILE")).toBeVisible();
+});
+
+test("home page sends a first-time visitor to a good run, a blocked run and the rules", async ({ page }) => {
+  await open(page, "#/");
+  const start = page.getByRole("list", { name: "Start here" });
+  await expect(start.getByRole("link", { name: "See a good run" })).toHaveAttribute("href", RUN);
+  await expect(start.getByRole("link", { name: "See a blocked run" })).toHaveAttribute("href", BLOCKED);
+  await start.getByRole("link", { name: "Read the rules" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "The rules" })).toBeVisible();
 });
 
 test("evals page is labelled scripted and shows every category and case", async ({ page }) => {

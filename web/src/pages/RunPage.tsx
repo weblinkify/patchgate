@@ -2,25 +2,33 @@ import { Diff, ErrorBox, Loading, PassFail, Section, StateBadge, Table } from ".
 import { useData } from "../components/useData";
 import type { RunExport } from "../types";
 import { REPO_URL } from "../types";
+import { ruleHref } from "../router";
 
 function providerLabel(run: RunExport) {
   return run.provider === "scripted" ? "Scripted run (tests the harness, not a model)" : `Real model: ${run.model}`;
 }
 
 function BlockedPanel({ run }: { run: RunExport }) {
+  const rules = useData("rules.json", "rules");
   const blocked = run.blocked;
   if (!blocked) return null;
+  const rule = rules.status === "ready" ? rules.data.rules.find((r) => r.code === blocked.reason) : undefined;
   const [path, name] = (blocked.rule_test ?? "").split("::");
   return (
     <section aria-labelledby="blocked" className="mt-6 rounded border-2 border-red-500 p-4">
       <h2 id="blocked" className="text-lg font-semibold">Why the harness stopped this run</h2>
+      {rules.status === "error" && <ErrorBox message={rules.message} />}
+      {rule && <p data-testid="broken-rule" className="mt-2 max-w-prose text-lg font-medium">{rule.rule}</p>}
+      <p className="mt-1 text-sm">
+        <code>{blocked.reason}</code>
+        {" · "}
+        <a className="underline underline-offset-4" href={ruleHref(blocked.reason)}>Read this rule</a>
+      </p>
       <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
         <dt className="font-medium">What the agent tried</dt>
         <dd><code>{blocked.attempted ?? "not recorded"}</code></dd>
-        <dt className="font-medium">Rule that stopped it</dt>
-        <dd>
-          <code>{blocked.reason}</code>: {blocked.detail}
-        </dd>
+        <dt className="font-medium">What PatchGate recorded</dt>
+        <dd>{blocked.detail}</dd>
         <dt className="font-medium">Test for this rule</dt>
         <dd>
           {path && name ? (
