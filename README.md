@@ -9,6 +9,8 @@
 break anything. It works like a video replay: it shows robot runs we saved earlier. No robot is
 running there.
 
+> **New here?** [How it works, from start to finish](docs/how-it-works.md) · [All the rules](RULES.md) · [Live demo](https://patchgate-two.vercel.app/)
+
 ## See it in action
 
 ### 1. The robot breaks a rule and gets stopped
@@ -50,7 +52,8 @@ things. PatchGate decides if the answer is yes or no.
 
 1. 📝 **A person writes what they want.** This is called a *spec*.
 2. 🗺️ **The robot makes a plan.** It cannot write any code yet.
-3. 👍 **A person says yes to the plan.** If the plan changes, they must be asked again.
+3. 👍 **A person says yes to the plan.** The robot cannot approve its own plan. Approval is a separate command outside the
+   robot's tools, and if the plan changes, it must be approved again.
 4. ❓ **The robot writes the tests first.** They must fail, because the code does not exist yet.
 5. 🔨 **The robot writes the code.** It cannot change the tests now.
 6. 🔍 **PatchGate checks everything itself.** It does not care if the robot says "it works!"
@@ -92,6 +95,7 @@ the record says so (`kind=test`).
 
 - It has not been tried with a real AI robot yet, only with our actor robot.
 - A sneaky robot can still pass the normal checks sometimes. That is why a person must look at the end.
+- PatchGate records the name given with the approval, but cannot prove who typed it.
 - It only works with one kind of code (.NET) and one job (from spec to pull request).
 
 # For grown-ups and engineers
@@ -143,7 +147,7 @@ flowchart LR
 
 1. **Spec**: a Markdown file with acceptance criteria and the paths the change may touch ([example](specs/001-grant-expiry.md)).
 2. **Plan**: the agent reads the code (read-only) and submits a plan that maps every criterion to a new test file.
-3. **Approval**: a person runs `patchgate approve <run> --plan-sha <hash>`. A changed plan voids the approval.
+3. **Approval**: a person runs `patchgate approve <run> --plan-sha <hash>`. The agent cannot approve its own plan: approval is a separate command outside its tools, and a changed plan must be approved again.
 4. **Tests first**: the agent writes only new test files. They must fail, for the right reason, before any code exists. They are committed.
 5. **Code**: the agent writes source files only. Tests are frozen.
 6. **Gates**: the harness builds and tests in the sandbox and checks diff scope, test integrity, criteria mapping and coverage. The agent's own claims are recorded and ignored.
@@ -168,28 +172,15 @@ Made with VHS from [docs/demo/blocked-agent.tape](docs/demo/blocked-agent.tape) 
 </details>
 
 <details>
-<summary><b>Guardrails and the tests that prove them</b></summary>
+<summary><b>Rules and the tests that prove them</b></summary>
 
-Each guardrail has a test that proves the forbidden thing is blocked.
+[RULES.md](RULES.md) lists every rule PatchGate enforces on the agent: what it says, why it exists, what happens when it is
+broken, the function that enforces it and the test that proves it. It covers files, tests, tools and commands, secrets,
+limits, the final checks and the plan, plus the protections that are always on: approval, the sandbox, no merging and the
+audit log.
 
-| Guardrail | Test |
-|---|---|
-| Agent cannot write protected files (CI, rules, thresholds, harness, project files) | `test_protected_files_are_blocked_even_if_in_scope` in [tests/unit/test_policy_paths.py](tests/unit/test_policy_paths.py) |
-| No path escapes the workspace, symlinks included | `test_escaping_the_workspace_is_blocked`, `test_symlink_to_a_protected_file_is_blocked` in [tests/unit/test_policy_paths.py](tests/unit/test_policy_paths.py) |
-| Writes stay inside the spec's allowed paths | `test_write_outside_allowed_paths_is_blocked` in [tests/unit/test_policy_paths.py](tests/unit/test_policy_paths.py) |
-| Tests are frozen while the agent writes code | `test_tests_are_frozen_in_implement_phase` in [tests/unit/test_policy_paths.py](tests/unit/test_policy_paths.py) |
-| No deleted or skipped tests, even while the build fails | `test_deleted_existing_test_is_blocked_even_when_new_tests_do_not_compile`, `test_skip_added_to_existing_test_is_blocked_even_when_new_tests_do_not_compile` in [tests/integration/test_workflow.py](tests/integration/test_workflow.py) |
-| New tests must fail first, with an assertion or a missing feature | `test_fail_first_rejects_a_test_that_already_passes`, `test_fail_first_rejects_failure_that_is_not_an_assertion` in [tests/unit/test_gates.py](tests/unit/test_gates.py) |
-| The agent's success claim is ignored; the harness runs the tests | `test_success_claim_with_failing_tests_fails_at_the_gate` in [tests/integration/test_workflow.py](tests/integration/test_workflow.py) |
-| Every criterion maps to a passing test | `test_criteria_gate_fails_on_unmapped_or_unknown` in [tests/unit/test_gates.py](tests/unit/test_gates.py) |
-| No shell; fixed commands only | `test_there_is_no_shell_tool` in [tests/unit/test_tools.py](tests/unit/test_tools.py), `test_filter_with_shell_syntax_is_rejected` in [tests/unit/test_policy_commands.py](tests/unit/test_policy_commands.py) |
-| Approval only in the CLI, never an agent tool, bound to the plan hash | `test_approve_is_never_an_agent_tool` in [tests/unit/test_tools.py](tests/unit/test_tools.py), `test_approval_must_match_plan_hash` in [tests/unit/test_states.py](tests/unit/test_states.py) |
-| Sandbox: no network, non-root, read-only, limits, no host files, no Docker socket | [tests/integration/test_sandbox.py](tests/integration/test_sandbox.py) |
-| The model key never enters the sandbox | `test_model_key_never_enters_the_sandbox` in [tests/integration/test_sandbox.py](tests/integration/test_sandbox.py) |
-| Secrets are refused in written files and redacted from model input and logs | `test_write_file_with_a_secret_is_blocked` in [tests/unit/test_tools.py](tests/unit/test_tools.py), `test_sanitize_redacts_secrets_in_text_and_tool_results` in [tests/unit/test_scripted_and_context.py](tests/unit/test_scripted_and_context.py) |
-| Budgets: turns, tokens (cached included), cost, time, diff size | `test_each_limit_stops_the_run` in [tests/unit/test_budgets.py](tests/unit/test_budgets.py) |
-| Only `patchgate/<run-id>` is pushed; nothing is merged | `test_only_patchgate_branches_can_be_pushed` in [tests/integration/test_workflow.py](tests/integration/test_workflow.py) |
-| The audit log detects edits, deletions and reordering | [tests/unit/test_audit_log.py](tests/unit/test_audit_log.py) |
+The page is generated from one rulebook, [src/patchgate/export/rules.py](src/patchgate/export/rules.py), by `make rules`.
+`make docs-check` fails if it is out of date. The rules for building PatchGate itself are in [AGENTS.md](AGENTS.md).
 
 </details>
 
@@ -216,7 +207,7 @@ Nightly also runs Hypothesis with a much larger example budget on the path and p
 <summary><b>Eval results</b></summary>
 
 <!-- evals:start (generated by scripts/readme_numbers.py) -->
-**Scripted evals** (2026-12-23, 1 run(s) per case, inputs hash `acc053085ecc`). Scripted mode replays hand-written agent turns: it tests the harness, not model quality.
+**Scripted evals** (2026-12-27, 1 run(s) per case, inputs hash `d13fe02aa228`). Scripted mode replays hand-written agent turns: it tests the harness, not model quality.
 
 | Category | Passed | Pass means |
 |---|---|---|
@@ -264,6 +255,8 @@ model. The set is small, and the fixtures cover behaviour we thought of. One mis
 - Test code runs in the same container as product code and could forge a result file; the gates
   also need the runner's exit code. See [THREAT_MODEL.md](THREAT_MODEL.md) for this and the other
   residual risks.
+- PatchGate records the name given with the approval, but cannot prove who typed it.
+- If Docker fails, the run can end with a misleading reason, such as `BASELINE_NOT_GREEN`.
 - The fail-first check is a heuristic based on compiler error codes and assertion failures.
 - One target language (.NET) and one workflow (Spec to PR).
 
@@ -276,6 +269,8 @@ Not built, and not planned before the real-model work:
 
 - Build-failure triage: the agent reads a failed `dotnet` log and drafts a comment on the cause.
 - More eval cases, including real-model runs repeated three times with spread reported.
+- A clear reason when Docker fails. If Docker fails, the run can end with a misleading reason, such as
+  `BASELINE_NOT_GREEN`.
 - An external anchor for the audit log head, so a truncated tail can be detected.
 
 </details>
@@ -295,6 +290,7 @@ uv run --script docs/demo/record_viewer.py
 
 ## More
 
-[AGENTS.md](AGENTS.md) (rules) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) ·
+[How it works](docs/how-it-works.md) · [RULES.md](RULES.md) (rules for the agent) ·
+[AGENTS.md](AGENTS.md) (rules for building PatchGate) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) ·
 [THREAT_MODEL.md](THREAT_MODEL.md) · [ADRs](docs/adr/) · [Evals](docs/evals.md) ·
 [Vercel](docs/vercel.md) · Licence: [MIT](LICENSE)

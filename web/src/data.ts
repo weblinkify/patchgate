@@ -1,7 +1,7 @@
-import type { EvalsExport, IndexExport, RunExport } from "./types";
+import type { EvalsExport, IndexExport, RulesExport, RunExport } from "./types";
 
-type Kind = "run" | "evals" | "index";
-type ByKind = { run: RunExport; evals: EvalsExport; index: IndexExport };
+type Kind = "run" | "evals" | "index" | "rules";
+type ByKind = { run: RunExport; evals: EvalsExport; index: IndexExport; rules: RulesExport };
 
 const SAFE_FILE = /^[a-z0-9][a-z0-9/_.-]*\.json$/;
 

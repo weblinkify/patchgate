@@ -2,13 +2,14 @@ import { useEffect } from "react";
 import { EvalsPage } from "./pages/EvalsPage";
 import { HomePage } from "./pages/HomePage";
 import { RunPage } from "./pages/RunPage";
+import { RulesPage } from "./pages/RulesPage";
 import { useRoute } from "./router";
 import { REPO_URL } from "./types";
 
 export function App() {
   const route = useRoute();
   useEffect(() => {
-    const titles = { home: "Recorded runs", run: "Recorded run", evals: "Evals", missing: "Not found" };
+    const titles = { home: "Recorded runs", run: "Recorded run", evals: "Evals", rules: "Rules", missing: "Not found" };
     document.title = `PatchGate · ${titles[route.page]}`;
   }, [route.page]);
 
@@ -24,6 +25,7 @@ export function App() {
           <nav aria-label="Main" className="flex gap-4 text-sm">
             <a href="#/" className="underline-offset-4 hover:underline">Runs</a>
             <a href="#/evals" className="underline-offset-4 hover:underline">Evals</a>
+            <a href="#/rules" className="underline-offset-4 hover:underline">Rules</a>
             <a href={REPO_URL} className="underline-offset-4 hover:underline">Source</a>
           </nav>
           <p data-testid="recorded-label" className="ml-auto rounded-full border border-slate-400 px-3 py-0.5 text-xs font-medium text-slate-800 dark:border-slate-500 dark:text-slate-200">
@@ -35,6 +37,7 @@ export function App() {
         {route.page === "home" && <HomePage />}
         {route.page === "run" && <RunPage file={route.file} />}
         {route.page === "evals" && <EvalsPage />}
+        {route.page === "rules" && <RulesPage id={route.id} />}
         {route.page === "missing" && (
           <p>
             Page not found. <a className="underline" href="#/">Back to the recorded runs</a>.

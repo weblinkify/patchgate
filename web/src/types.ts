@@ -80,6 +80,23 @@ export interface EvalsExport {
   cases: EvalCase[];
 }
 
+export type Effect = "blocked" | "failed" | "continues";
+export interface CodeRef { path: string; name: string }
+export interface Rule {
+  code: string;
+  title: string;
+  rule: string;
+  why: string;
+  group: string;
+  effect: Effect;
+  on_break: string;
+  enforced_in: CodeRef;
+  tests: CodeRef[];
+}
+export interface AlwaysOn { id: string; title: string; rule: string; why: string; limit: string | null; enforced_in: CodeRef; tests: CodeRef[] }
+export interface RuleGroup { name: string; note: string | null }
+export interface RulesExport { schema_version: 1; kind: "rules"; groups: RuleGroup[]; rules: Rule[]; always_on: AlwaysOn[] }
+
 export interface IndexEntry { file: string; kind: "run" | "evals"; title: string; state: string | null }
 export interface IndexExport { schema_version: 1; kind: "index"; entries: IndexEntry[] }
 

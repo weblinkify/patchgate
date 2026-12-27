@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { load } from "../data";
-import type { EvalsExport, IndexExport, RunExport } from "../types";
+import type { EvalsExport, IndexExport, RulesExport, RunExport } from "../types";
 
-type ByKind = { run: RunExport; evals: EvalsExport; index: IndexExport };
+type ByKind = { run: RunExport; evals: EvalsExport; index: IndexExport; rules: RulesExport };
 type State<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: T };
 
 export function useData<K extends keyof ByKind>(file: string, kind: K): State<ByKind[K]> {
