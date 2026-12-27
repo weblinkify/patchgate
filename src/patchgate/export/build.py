@@ -28,7 +28,7 @@ from patchgate.export.model import (
     Step,
     Usage,
 )
-from patchgate.export.rules import RULE_TESTS
+from patchgate.export.rules import RULEBOOK
 from patchgate.policy.secrets import scan
 from patchgate.tools import gitrepo
 from patchgate.workflows.store import RunRecord, RunStore
@@ -161,12 +161,12 @@ def export_run(store: RunStore, run_id: str) -> RunExport:
         )
     blocked = None
     if run.end_reason is not None:
-        rule = RULE_TESTS.get(run.end_reason)
+        proof = RULEBOOK[run.end_reason].tests[0]
         blocked = Blocked(
             reason=str(run.end_reason),
             detail=run.end_detail or "",
             attempted=_attempted(entries, str(run.end_reason)),
-            rule_test=rule,
+            rule_test=f"{proof.path}::{proof.name}",
         )
     pr_body = Path(meta.pr_body_path).read_text() if meta.pr_body_path and Path(meta.pr_body_path).is_file() else ""
     return RunExport(

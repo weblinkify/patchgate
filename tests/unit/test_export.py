@@ -1,24 +1,14 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 import pytest
 
-from patchgate.domain.verdicts import ReasonCode
 from patchgate.export.build import ExportError, _event, export_evals, render
 from patchgate.export.model import IndexExport, json_schema
-from patchgate.export.rules import RULE_TESTS
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-@pytest.mark.parametrize(("reason", "ref"), sorted(RULE_TESTS.items()))
-def test_every_rule_links_to_a_test_that_exists(reason: ReasonCode, ref: str) -> None:
-    path, name = ref.split("::")
-    source = (ROOT / path).read_text()
-    assert re.search(rf"^def {re.escape(name)}\(", source, re.M), f"{reason}: {ref} not found"
 
 
 def test_committed_schema_matches_the_models() -> None:

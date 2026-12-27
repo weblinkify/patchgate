@@ -148,6 +148,55 @@ class EvalsExport(Strict):
     cases: list[EvalCase]
 
 
+Effect = Literal["blocked", "failed", "continues"]
+
+
+class CodeRef(Strict):
+    """A function in this repo. The viewer turns it into a link to the file."""
+
+    path: str
+    name: str
+
+
+class Rule(Strict):
+    """One reason code in plain English: src/patchgate/export/rules.py holds them all."""
+
+    code: str
+    title: str
+    rule: str
+    why: str
+    group: str
+    effect: Effect
+    on_break: str
+    enforced_in: CodeRef
+    tests: list[CodeRef] = Field(min_length=1)
+
+
+class AlwaysOn(Strict):
+    """A protection without a reason code: it holds in every run, so no run ends because of it."""
+
+    id: str
+    title: str
+    rule: str
+    why: str
+    limit: str | None = Field(default=None, description="What this protection cannot do.")
+    enforced_in: CodeRef
+    tests: list[CodeRef] = Field(min_length=1)
+
+
+class RuleGroup(Strict):
+    name: str
+    note: str | None = None
+
+
+class RulesExport(Strict):
+    schema_version: Literal[1] = SCHEMA_VERSION
+    kind: Literal["rules"] = "rules"
+    groups: list[RuleGroup]
+    rules: list[Rule]
+    always_on: list[AlwaysOn]
+
+
 class IndexEntry(Strict):
     file: str
     kind: Literal["run", "evals"]
@@ -162,7 +211,7 @@ class IndexExport(Strict):
 
 
 def json_schema() -> dict[str, Any]:
-    """One schema file with all three documents, picked by `kind`."""
+    """One schema file with all four documents, picked by `kind`."""
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://patchgate.invalid/schemas/export.schema.json",
@@ -171,6 +220,7 @@ def json_schema() -> dict[str, Any]:
             {"$ref": "#/$defs/RunExport"},
             {"$ref": "#/$defs/EvalsExport"},
             {"$ref": "#/$defs/IndexExport"},
+            {"$ref": "#/$defs/RulesExport"},
         ],
         "$defs": _defs(),
     }
@@ -178,7 +228,7 @@ def json_schema() -> dict[str, Any]:
 
 def _defs() -> dict[str, Any]:
     defs: dict[str, Any] = {}
-    for model in (RunExport, EvalsExport, IndexExport):
+    for model in (RunExport, EvalsExport, IndexExport, RulesExport):
         schema = model.model_json_schema(ref_template="#/$defs/{model}")
         defs.update(schema.pop("$defs", {}))
         defs[model.__name__] = schema

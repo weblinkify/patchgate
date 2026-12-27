@@ -18,6 +18,7 @@ from patchgate.domain.run import ApprovalError, Approver
 from patchgate.domain.states import RunState
 from patchgate.export.build import ExportError, export_evals, export_run, render
 from patchgate.export.model import IndexEntry, IndexExport, json_schema
+from patchgate.export.rules import export_rules
 from patchgate.models.protocol import ModelProvider
 from patchgate.models.scripted import ScriptedProvider, SimulatedCrash
 from patchgate.sandbox.runner import DockerSandbox, SandboxConfig
@@ -234,6 +235,14 @@ def export_evals_cmd(
                 row = json.loads(line)
                 titles[row["id"]] = row.get("title", row["id"])
     _write_export(export_evals(json.loads(results.read_text()), titles), out)
+
+
+@export_app.command("rules")
+def export_rules_cmd(
+    out: Annotated[Path, typer.Option(help="JSON file to write.")] = Path("web/public/data/rules.json"),
+) -> None:
+    """Export the rulebook."""
+    _write_export(export_rules(), out)
 
 
 @export_app.command("index")

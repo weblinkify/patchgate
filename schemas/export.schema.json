@@ -11,9 +11,68 @@
     },
     {
       "$ref": "#/$defs/IndexExport"
+    },
+    {
+      "$ref": "#/$defs/RulesExport"
     }
   ],
   "$defs": {
+    "AlwaysOn": {
+      "additionalProperties": false,
+      "description": "A protection without a reason code: it holds in every run, so no run ends because of it.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What this protection cannot do.",
+          "title": "Limit"
+        },
+        "enforced_in": {
+          "$ref": "#/$defs/CodeRef"
+        },
+        "tests": {
+          "items": {
+            "$ref": "#/$defs/CodeRef"
+          },
+          "minItems": 1,
+          "title": "Tests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "rule",
+        "why",
+        "enforced_in",
+        "tests"
+      ],
+      "title": "AlwaysOn",
+      "type": "object"
+    },
     "Approval": {
       "additionalProperties": false,
       "properties": {
@@ -109,6 +168,26 @@
         "detail"
       ],
       "title": "Blocked",
+      "type": "object"
+    },
+    "CodeRef": {
+      "additionalProperties": false,
+      "description": "A function in this repo. The viewer turns it into a link to the file.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "title": "CodeRef",
       "type": "object"
     },
     "Criterion": {
@@ -549,6 +628,140 @@
         "sha"
       ],
       "title": "Plan",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "description": "One reason code in plain English: src/patchgate/export/rules.py holds them all.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "blocked",
+            "failed",
+            "continues"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "on_break": {
+          "title": "On Break",
+          "type": "string"
+        },
+        "enforced_in": {
+          "$ref": "#/$defs/CodeRef"
+        },
+        "tests": {
+          "items": {
+            "$ref": "#/$defs/CodeRef"
+          },
+          "minItems": 1,
+          "title": "Tests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "rule",
+        "why",
+        "group",
+        "effect",
+        "on_break",
+        "enforced_in",
+        "tests"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RuleGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "RuleGroup",
+      "type": "object"
+    },
+    "RulesExport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "rules",
+          "default": "rules",
+          "title": "Kind",
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/RuleGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "always_on": {
+          "items": {
+            "$ref": "#/$defs/AlwaysOn"
+          },
+          "title": "Always On",
+          "type": "array"
+        }
+      },
+      "required": [
+        "groups",
+        "rules",
+        "always_on"
+      ],
+      "title": "RulesExport",
       "type": "object"
     },
     "RunExport": {
