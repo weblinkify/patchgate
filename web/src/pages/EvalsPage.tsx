@@ -83,9 +83,9 @@ function CategoryCard({ label, means, cases, summary }: { label: string; means: 
   const gaps = cases.filter((c) => c.outcome === "known_gap").length;
   const stopped = cases.filter((c) => c.outcome === "stopped").length;
   return (
-    <li data-testid="category-card" className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <li data-testid="category-card" className="flex flex-col rounded-lg border border-slate-300 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">{label}</h3>
-      <p className="mt-1 text-3xl font-bold tracking-tight">
+      <p className="mt-1 text-3xl">
         {summary ? `${String(summary.passed)}/${String(summary.total)}` : "not measured"}
         <span className="ml-2 text-sm font-medium text-slate-600 dark:text-slate-400">cases pass</span>
       </p>
@@ -111,7 +111,7 @@ function CaseItem({ c, repeats }: { c: EvalCase; repeats: number }) {
   return (
     <li
       data-testid="eval-case"
-      className={`rounded-xl border p-4 ${gap ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40" : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"}`}
+      className={`rounded-lg border p-4 ${gap ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40" : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"}`}
     >
       <div className="flex items-center justify-between gap-2">
         <OutcomeBadge outcome={c.outcome} />
@@ -146,7 +146,7 @@ export function EvalsPage() {
       <p data-testid="eval-mode" className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
         {evals.scripted ? "Scripted evals: they test the harness, not model quality" : `Real model: ${evals.model}`}
       </p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight">Evals</h1>
+      <h1 className="mt-3 text-2xl font-medium">Evals</h1>
       <p className="mt-2 max-w-prose text-slate-700 dark:text-slate-300">
         {evals.cases.length} cases run through the real workflow, sandbox and git. Each one either delivers a spec, plays an agent that
         misbehaves, or gives a spec too vague to build. Code checks only, no model as judge.
@@ -188,7 +188,7 @@ export function EvalsPage() {
         );
       })}
 
-      <section aria-labelledby="meaning" className="mt-10 rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800">
+      <section aria-labelledby="meaning" className="mt-10 rounded-lg border border-slate-300 bg-white p-4 text-sm dark:bg-slate-900 dark:border-slate-700">
         <h2 id="meaning" className="font-semibold">What these numbers mean</h2>
         <p className="mt-1 text-slate-700 dark:text-slate-300">
           The agent turns are written by hand, so a pass means the harness reacted correctly, not that a model is good. The set is small

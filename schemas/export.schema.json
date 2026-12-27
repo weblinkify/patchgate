@@ -190,6 +190,30 @@
       "title": "CodeRef",
       "type": "object"
     },
+    "Conflict": {
+      "additionalProperties": false,
+      "description": "Two or more criteria of an unclear spec that cannot all be true.",
+      "properties": {
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criteria",
+        "explanation"
+      ],
+      "title": "Conflict",
+      "type": "object"
+    },
     "Criterion": {
       "additionalProperties": false,
       "properties": {
@@ -537,6 +561,48 @@
           ],
           "default": null,
           "title": "State"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One plain sentence or two on what happened.",
+          "title": "Summary"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "enum": [
+                "followed",
+                "broke",
+                "asked",
+                "missed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "conflict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Conflict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

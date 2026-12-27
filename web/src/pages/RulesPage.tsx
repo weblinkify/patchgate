@@ -21,7 +21,7 @@ function CodeLinks({ label, refs }: { label: string; refs: CodeRef[] }) {
       <dt className="font-medium">{label}</dt>
       <dd className="min-w-0 space-y-1">
         {refs.map((r) => (
-          <a key={`${r.path}-${r.name}`} className="block break-all underline underline-offset-4" href={`${REPO_URL}/blob/main/${r.path}`}>
+          <a key={`${r.path}-${r.name}`} className="link block break-all" href={`${REPO_URL}/blob/main/${r.path}`}>
             <code>{r.name}</code>
           </a>
         ))}
@@ -37,9 +37,9 @@ function Card({ id, selected, item, edge, result }: { id: string; selected: bool
       tabIndex={-1}
       data-testid="rule"
       aria-current={selected ? "true" : undefined}
-      className={`rounded border border-l-4 p-4 ${edge} ${selected ? "border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40" : "border-slate-300 dark:border-slate-700"}`}
+      className={`rounded-lg border border-l-4 p-4 ${edge} ${selected ? "border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40" : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"}`}
     >
-      <h3 className="font-semibold">{item.title}</h3>
+      <h3 className="font-medium">{item.title}</h3>
       <p className="mt-1 max-w-prose">{item.rule}</p>
       <dl className={`mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr] ${MUTED}`}>
         <dt className="font-medium">Why</dt>
@@ -84,14 +84,14 @@ export function RulesPage({ id }: { id: string | null }) {
   const unknown = id !== null && !rules.some((r) => r.code === id) && !alwaysOn.some((a) => a.id === id);
   return (
     <article>
-      <h1 className="text-2xl font-bold">The rules</h1>
+      <h1 className="text-2xl font-medium">The rules</h1>
       <p className={`mt-2 max-w-prose ${MUTED}`}>
         PatchGate checks every request from the agent, the AI program that writes the code, against these rules. BLOCKED means the agent did
         something it may not do, reached a limit or asked a question. FAILED means the work or the setup was not good enough.
       </p>
       <p className={`mt-2 max-w-prose text-sm ${MUTED}`}>
         The rules for people and AI tools that build PatchGate itself are a different list:{" "}
-        <a className="underline underline-offset-4" href={`${REPO_URL}/blob/main/AGENTS.md`}>AGENTS.md</a>.
+        <a className="link" href={`${REPO_URL}/blob/main/AGENTS.md`}>AGENTS.md</a>.
       </p>
       {unknown && <div className="mt-4"><ErrorBox message={`There is no rule called ${id}. All rules are listed below.`} /></div>}
 
@@ -112,7 +112,7 @@ export function RulesPage({ id }: { id: string | null }) {
         if (items.length === 0) return null;
         return (
           <section key={group.name} aria-labelledby={`group-${String(i)}`} className="mt-8">
-            <h2 id={`group-${String(i)}`} className="text-lg font-semibold">{group.name}</h2>
+            <h2 id={`group-${String(i)}`} className="text-lg font-medium">{group.name}</h2>
             {group.note && <p className={`mt-1 text-sm ${MUTED}`}>{group.note}</p>}
             <ul className="mt-3 space-y-3">
               {items.map((r) => (
@@ -124,7 +124,7 @@ export function RulesPage({ id }: { id: string | null }) {
       })}
       {foundAlways.length > 0 && (
         <section aria-labelledby="always-on" className="mt-8">
-          <h2 id="always-on" className="text-lg font-semibold">Always on</h2>
+          <h2 id="always-on" className="text-lg font-medium">Always on</h2>
           <p className={`mt-1 text-sm ${MUTED}`}>These protections hold in every run. They have no code name, because no run ends because of them.</p>
           <ul className="mt-3 space-y-3">
             {foundAlways.map((a) => (

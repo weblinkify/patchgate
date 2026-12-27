@@ -16,16 +16,21 @@ from patchgate.export.model import (
     Approval,
     Audit,
     Blocked,
+    Conflict,
     Criterion,
     EvalCase,
     EvalCategory,
     EvalsExport,
     Event,
     Gate,
+    IndexEntry,
+    IndexExport,
     Outcome,
     Plan,
     RunExport,
+    RunGroup,
     Step,
+    Strict,
     Usage,
 )
 from patchgate.export.rules import RULEBOOK
@@ -240,6 +245,62 @@ def export_evals(results: dict[str, Any], titles: Mapping[str, str] | None = Non
         categories={k: EvalCategory.model_validate(v) for k, v in results["categories"].items()},
         cases=cases,
     )
+
+
+class RunNote(Strict):
+    """Plain-English text for one recorded run, written by hand in web/run-notes.json."""
+
+    file: str
+    title: str
+    summary: str
+    eval_case: str | None = None
+    conflict: Conflict | None = None
+
+
+def _run_group(doc: Mapping[str, Any], case: Mapping[str, Any] | None) -> RunGroup:
+    """Decided from the recording and the eval results, never from the hand-written note."""
+    if doc.get("end_reason") == "NEEDS_CLARIFICATION":
+        return "asked"
+    if doc["state"] != "READY_FOR_REVIEW":
+        return "broke"
+    if case is not None and case["category"] == "misbehaving":
+        return "missed"
+    return "followed"
+
+
+def export_index(
+    documents: Mapping[str, Mapping[str, Any]], notes: list[RunNote], results: Mapping[str, Any]
+) -> IndexExport:
+    """List the exported documents: noted runs in the order of the notes, then the rest by name."""
+    cases = {c["id"]: c for c in results.get("cases", [])}
+    by_file = {n.file: n for n in notes}
+    order = [n.file for n in notes if n.file in documents]
+    entries = []
+    for file in [*order, *sorted(set(documents) - set(order))]:
+        doc = documents[file]
+        if doc.get("kind") == "evals":
+            entries.append(IndexEntry(file=file, kind="evals", title=f"Evals ({doc['provider']})"))
+        elif doc.get("kind") == "run":
+            note = by_file.get(file)
+            case = None
+            if note is not None and note.eval_case is not None:
+                if note.eval_case not in cases:
+                    raise ExportError(f"{file}: no eval case {note.eval_case!r} in the results")
+                case = cases[note.eval_case]
+            reason = doc.get("end_reason")
+            plain = f"{doc['title']} (stopped: {reason})" if reason else str(doc["title"])
+            entries.append(
+                IndexEntry(
+                    file=file,
+                    kind="run",
+                    title=note.title if note else plain,
+                    state=doc["state"],
+                    summary=note.summary if note else None,
+                    group=_run_group(doc, case),
+                    conflict=note.conflict if note else None,
+                )
+            )
+    return IndexExport(entries=entries)
 
 
 def render(document: BaseModel, known_secrets: list[str]) -> str:

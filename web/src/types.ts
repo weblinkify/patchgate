@@ -97,7 +97,17 @@ export interface AlwaysOn { id: string; title: string; rule: string; why: string
 export interface RuleGroup { name: string; note: string | null }
 export interface RulesExport { schema_version: 1; kind: "rules"; groups: RuleGroup[]; rules: Rule[]; always_on: AlwaysOn[] }
 
-export interface IndexEntry { file: string; kind: "run" | "evals"; title: string; state: string | null }
+export type RunGroup = "followed" | "broke" | "asked" | "missed";
+export interface Conflict { criteria: string[]; explanation: string }
+export interface IndexEntry {
+  file: string;
+  kind: "run" | "evals";
+  title: string;
+  state: string | null;
+  summary: string | null;
+  group: RunGroup | null;
+  conflict: Conflict | null;
+}
 export interface IndexExport { schema_version: 1; kind: "index"; entries: IndexEntry[] }
 
 export const REPO_URL = "https://github.com/weblinkify/patchgate";

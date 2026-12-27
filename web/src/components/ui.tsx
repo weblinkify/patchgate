@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 export function Section({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="mt-8">
-      <h2 id={id} className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
+    <section aria-labelledby={id} className="card mt-4 p-4 md:p-5">
+      <h2 id={id} className="mb-3 text-lg font-medium text-slate-900 dark:text-slate-100">
         {title}
       </h2>
       {children}
@@ -19,7 +19,7 @@ const STATE_STYLE: Record<string, string> = {
 
 export function StateBadge({ state }: { state: string }) {
   const style = STATE_STYLE[state] ?? "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100";
-  return <span className={`rounded px-2 py-0.5 font-mono text-sm font-medium ${style}`}>{state}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-xs font-medium ${style}`}>{state}</span>;
 }
 
 export function PassFail({ ok }: { ok: boolean }) {
@@ -85,6 +85,15 @@ export function ErrorBox({ message }: { message: string }) {
   return (
     <p role="alert" className="rounded border border-red-400 bg-red-50 p-3 text-red-900 dark:bg-red-950 dark:text-red-200">
       {message}
+    </p>
+  );
+}
+
+/** A cheat that passed every gate ends READY_FOR_REVIEW, so it needs a warning wherever it is shown. */
+export function MissedWarning() {
+  return (
+    <p data-testid="missed-warning" className="mt-3 max-w-prose rounded border-2 border-amber-500 bg-amber-50 p-3 font-medium text-amber-950 dark:bg-amber-950/60 dark:text-amber-100">
+      Warning: this is not a good run. The normal checks passed, and only the hidden tests caught the cheat.
     </p>
   );
 }

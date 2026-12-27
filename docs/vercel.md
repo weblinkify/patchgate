@@ -52,4 +52,7 @@ uv run patchgate export index web/public/data
 cd web && npm run validate:data
 ```
 
+Add a plain title and one sentence for each new run to `web/run-notes.json` before you run `export index`. If the run
+comes from an eval case, name it as `eval_case`, so a cheat that passed every gate is not listed as a good run.
+
 `patchgate export` refuses to write a file that contains a possible secret or a local home path.

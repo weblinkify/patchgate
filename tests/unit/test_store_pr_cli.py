@@ -187,7 +187,17 @@ def test_cli_export_evals_index_and_schema(tmp_path: Path) -> None:
     assert out.exit_code == 0, out.stdout
     assert runner.invoke(app, ["export", "index", str(data)]).exit_code == 0
     index = json.loads((data / "index.json").read_text())
-    assert index["entries"] == [{"file": "evals.json", "kind": "evals", "title": "Evals (scripted)", "state": None}]
+    assert index["entries"] == [
+        {
+            "file": "evals.json",
+            "kind": "evals",
+            "title": "Evals (scripted)",
+            "state": None,
+            "summary": None,
+            "group": None,
+            "conflict": None,
+        }
+    ]
     assert runner.invoke(app, ["export", "schema", "--out", str(tmp_path / "s.json")]).exit_code == 0
 
 

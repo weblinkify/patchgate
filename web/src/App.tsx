@@ -1,10 +1,25 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { EvalsPage } from "./pages/EvalsPage";
 import { HomePage } from "./pages/HomePage";
-import { RunPage } from "./pages/RunPage";
 import { RulesPage } from "./pages/RulesPage";
+import { RunPage } from "./pages/RunPage";
 import { useRoute } from "./router";
 import { REPO_URL } from "./types";
+
+const NAV: { label: string; href: string; pages: string[]; icon: ReactNode }[] = [
+  { label: "Runs", href: "#/", pages: ["home", "run"], icon: <path d="M4 5h16M4 12h16M4 19h10" /> },
+  { label: "Evals", href: "#/evals", pages: ["evals"], icon: <path d="M5 20V10M12 20V4M19 20v-7" /> },
+  { label: "Rules", href: "#/rules", pages: ["rules"], icon: <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4" /> },
+  { label: "Source", href: REPO_URL, pages: [], icon: <path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /> },
+];
+
+function Icon({ children, className }: { children: ReactNode; className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      {children}
+    </svg>
+  );
+}
 
 export function App() {
   const route = useRoute();
@@ -14,39 +29,50 @@ export function App() {
   }, [route.page]);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-white focus:p-2 dark:focus:bg-slate-900"
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded focus:bg-white focus:p-2 dark:focus:bg-slate-900"
         onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
         Skip to content
       </a>
-      <header className="border-b border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <a href="#/" className="text-lg font-bold">PatchGate</a>
-          <nav aria-label="Main" className="flex gap-4 text-sm">
-            <a href="#/" className="underline-offset-4 hover:underline">Runs</a>
-            <a href="#/evals" className="underline-offset-4 hover:underline">Evals</a>
-            <a href="#/rules" className="underline-offset-4 hover:underline">Rules</a>
-            <a href={REPO_URL} className="underline-offset-4 hover:underline">Source</a>
-          </nav>
-          <p data-testid="recorded-label" className="ml-auto rounded-full border border-slate-400 px-3 py-0.5 text-xs font-medium text-slate-800 dark:border-slate-500 dark:text-slate-200">
-            Recorded run · a replay of saved data, nothing here is live
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+        <a href="#/" className="flex items-center gap-2 text-lg font-medium">
+          <Icon className="h-6 w-6 text-blue-600 dark:text-blue-300">{NAV[2]?.icon}</Icon>
+          PatchGate
+        </a>
+        <p data-testid="recorded-label" className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800 sm:ml-auto dark:bg-blue-950 dark:text-blue-100">
+          Recorded run · a replay of saved data, nothing here is live
+        </p>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 focus:outline-none">
-        {route.page === "home" && <HomePage />}
-        {route.page === "run" && <RunPage file={route.file} />}
-        {route.page === "evals" && <EvalsPage />}
-        {route.page === "rules" && <RulesPage id={route.id} />}
-        {route.page === "missing" && (
-          <p>
-            Page not found. <a className="underline" href="#/">Back to the recorded runs</a>.
-          </p>
-        )}
-      </main>
-      <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-slate-700 dark:text-slate-400">
-        Static site. Data made by <code>patchgate export</code> and secret-scanned before it was committed. The agent never runs here.
-      </footer>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <nav aria-label="Main" className="flex gap-1 overflow-x-auto border-b border-slate-300 bg-white p-2 md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-r md:py-4 dark:border-slate-700 dark:bg-slate-900">
+          {NAV.map(({ label, href, pages, icon }) => {
+            const active = pages.includes(route.page);
+            return (
+              <a key={label} href={href} aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-2 md:gap-3 md:px-4 text-sm font-medium ${active ? "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-100" : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+                <Icon className="h-4 w-4 shrink-0 md:h-5 md:w-5">{icon}</Icon>
+                {label}
+              </a>
+            );
+          })}
+        </nav>
+        <div className="min-w-0 flex-1">
+          <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 focus:outline-none md:px-8">
+            {route.page === "home" && <HomePage />}
+            {route.page === "run" && <RunPage file={route.file} />}
+            {route.page === "evals" && <EvalsPage />}
+            {route.page === "rules" && <RulesPage id={route.id} />}
+            {route.page === "missing" && (
+              <p>
+                Page not found. <a className="link" href="#/">Back to the recorded runs</a>.
+              </p>
+            )}
+          </main>
+          <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-700 md:px-8 dark:text-slate-400">
+            Static site. Data made by <code>patchgate export</code> and secret-scanned before it was committed. The agent never runs here.
+          </footer>
+        </div>
+      </div>
     </div>
   );
 }
