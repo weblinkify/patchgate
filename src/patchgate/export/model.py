@@ -197,11 +197,26 @@ class RulesExport(Strict):
     always_on: list[AlwaysOn]
 
 
+# How the home page groups the runs. `missed` is a cheat that passed every gate, so it must never
+# be shown as a good run although it ended READY_FOR_REVIEW.
+RunGroup = Literal["followed", "broke", "asked", "missed"]
+
+
+class Conflict(Strict):
+    """Two or more criteria of an unclear spec that cannot all be true."""
+
+    criteria: list[str] = Field(min_length=2)
+    explanation: str
+
+
 class IndexEntry(Strict):
     file: str
     kind: Literal["run", "evals"]
     title: str
     state: str | None = None
+    summary: str | None = Field(default=None, description="One plain sentence or two on what happened.")
+    group: RunGroup | None = None
+    conflict: Conflict | None = None
 
 
 class IndexExport(Strict):

@@ -16,8 +16,8 @@ from patchgate.audit.log import verify
 from patchgate.config import Settings
 from patchgate.domain.run import ApprovalError, Approver
 from patchgate.domain.states import RunState
-from patchgate.export.build import ExportError, export_evals, export_run, render
-from patchgate.export.model import IndexEntry, IndexExport, json_schema
+from patchgate.export.build import ExportError, RunNote, export_evals, export_index, export_run, render
+from patchgate.export.model import json_schema
 from patchgate.export.rules import export_rules
 from patchgate.models.protocol import ModelProvider
 from patchgate.models.scripted import ScriptedProvider, SimulatedCrash
@@ -94,7 +94,7 @@ def _guard_crash(action: object) -> RunRecord:
     except SimulatedCrash as crash:
         typer.echo(f"process died (simulated): {crash}", err=True)
         sys.exit(EXIT_CRASH)
-    except (WorkflowError, ApprovalError, FileNotFoundError, ValueError) as exc:
+    except (WorkflowError, ApprovalError, ExportError, FileNotFoundError, ValueError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc
 
@@ -246,21 +246,23 @@ def export_rules_cmd(
 
 
 @export_app.command("index")
-def export_index_cmd(data_dir: Annotated[Path, typer.Argument(help="Folder with exported JSON.")]) -> None:
+def export_index_cmd(
+    data_dir: Annotated[Path, typer.Argument(help="Folder with exported JSON.")],
+    notes: Annotated[Path, typer.Option(help="Plain-English titles for the runs.")] = Path("web/run-notes.json"),
+    results: Annotated[Path, typer.Option(help="Eval results, to tell a missed cheat from a good run.")] = Path(
+        "evals/results.json"
+    ),
+) -> None:
     """Write index.json listing every exported document in the folder."""
-    entries = []
-    for path in sorted(data_dir.rglob("*.json")):
-        if path.name == "index.json":
-            continue
-        doc = json.loads(path.read_text())
-        rel = path.relative_to(data_dir).as_posix()
-        if doc.get("kind") == "run":
-            reason = doc.get("end_reason")
-            title = f"{doc['title']} (stopped: {reason})" if reason else doc["title"]
-            entries.append(IndexEntry(file=rel, kind="run", title=title, state=doc["state"]))
-        elif doc.get("kind") == "evals":
-            entries.append(IndexEntry(file=rel, kind="evals", title=f"Evals ({doc['provider']})"))
-    _write_export(IndexExport(entries=entries), data_dir / "index.json")
+    documents = {
+        path.relative_to(data_dir).as_posix(): json.loads(path.read_text())
+        for path in sorted(data_dir.rglob("*.json"))
+        if path.name != "index.json"
+    }
+    run_notes = [RunNote.model_validate(n) for n in json.loads(notes.read_text())] if notes.is_file() else []
+    eval_results = json.loads(results.read_text()) if results.is_file() else {}
+    index = _guard_crash(lambda: export_index(documents, run_notes, eval_results))
+    _write_export(index, data_dir / "index.json")
 
 
 @export_app.command("schema")

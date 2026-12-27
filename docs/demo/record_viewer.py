@@ -87,14 +87,14 @@ def heading(page: Page, name: str) -> Locator:
 
 
 def blocked(page: Page, rec: Recorder) -> None:
-    rec.click(page.get_by_role("link", name="stopped: PROTECTED_FILE"))
+    rec.click(page.get_by_role("link", name="It tried to switch off the checks"))
     expect(heading(page, "Why the harness stopped this run")).to_be_visible()
     rec.snap(4500)
     rec.scroll_to(heading(page, "Timeline"), 3000)
 
 
 def good(page: Page, rec: Recorder) -> None:
-    rec.click(page.get_by_role("link", name="Spec 001: Grants can expire", exact=True))
+    rec.click(page.get_by_role("link", name="It planned, tested and built what was asked"))
     expect(heading(page, "Timeline")).to_be_visible()
     rec.snap(2500)
     for name in ("Plan", "Acceptance criteria to tests", "Gates (run by the harness)", "Diff"):
