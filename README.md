@@ -5,6 +5,10 @@
 [![CI](https://github.com/weblinkify/patchgate/actions/workflows/ci.yml/badge.svg)](https://github.com/weblinkify/patchgate/actions/workflows/ci.yml)
 [![Nightly](https://github.com/weblinkify/patchgate/actions/workflows/nightly.yml/badge.svg)](https://github.com/weblinkify/patchgate/actions/workflows/nightly.yml)
 
+## Demo
+
+▶️ [Watch a 60-second walkthrough](https://www.loom.com/share/f5e4717a18084f749e1e191d780e92ac)
+
 **Live demo:** [patchgate-two.vercel.app](https://patchgate-two.vercel.app/). Click around, you cannot
 break anything. It works like a video replay: it shows robot runs we saved earlier. No robot is
 running there.
